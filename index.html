@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registre des doléances</title>
+<meta name="claude:search" content="Petite application de classement de doléances citoyennes pour archivistes. On prend une photo ou on choisit un scan, on appuie sur Classer, et la doléance est rangée dans un tableau, une ligne par doléance avec plusieurs thèmes, filtrable par thème. Aspect de registre papier ligné, gros boutons, vocabulaire simple. Le tableau s'enregistre sur l'ordinateur au format CSV pour Excel ou LibreOffice.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#18202b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, clair, administratif bienveillant ; phrases courtes, mots de tous les jours.
+   IDEA: un registre d'archives relié : pages lignées, marge rouge, cotes D-0001 à l'encre.
+   PICTURE: le formulaire d'ajout en tête, puis le registre lui-même, grand tableau ligné.
+   COLOUR and TYPE: papier blanc, encre noire-bleue, marge rouge #b3122e ; Atkinson Hyperlegible, 18px.
+   LAYOUT: une colonne ; étapes 1-2-3 en grands blocs, registre pleine largeur, boutons de 52px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--paper:light-dark(#fbfbf9,#1c1f23);--ink:light-dark(#18202b,#eceae4);--mute:light-dark(#58606b,#a9adb3);--rule:light-dark(#d6dde5,#30353c);--red:light-dark(#b3122e,#ff6b7d);--soft:light-dark(#f2f4f7,#24282d);--ok:light-dark(#1f5f3a,#7fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+header.top{border-bottom:4px double var(--ink);background:var(--paper)}
+header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-block:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:0 0 6px}
+.sub{color:var(--mute);margin:4px 0 0;font-size:16px}
+.count{font-size:16px;color:var(--mute)}.count b{font-size:28px;color:var(--ink)}
+.step{border:2px solid var(--ink);border-radius:6px;background:var(--paper);margin-bottom:22px;position:relative}
+.step>.hd{display:flex;gap:14px;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.num{font-weight:700;color:var(--red);font-size:24px}
+.step>.bd{padding:18px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:16px;border:2px dashed var(--mute);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:center}
+.big:hover,.big:focus-within{border-color:var(--red);border-style:solid}
+.big small{font-weight:400;color:var(--mute);font-size:15px}
+.big input{position:absolute;opacity:0;width:1px;height:1px}
+.big svg{width:40px;height:40px}
+textarea,input[type=text],input[type=search],select{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%}
+textarea{min-height:120px;resize:vertical;padding-block:0;background-attachment:local;background-image:repeating-linear-gradient(transparent 0 26px,var(--rule) 26px 27px);line-height:27px}
+textarea:focus,input:focus,select:focus,button:focus-visible,.big:focus-within{outline:3px solid var(--red);outline-offset:2px}
+label.l{display:block;font-weight:700;margin:16px 0 6px}
+.prev{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.prev img{max-height:140px;max-width:200px;border:1px solid var(--rule);border-radius:4px}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:6px;padding:10px 18px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+button.main{background:var(--ink);color:var(--bg);font-weight:700;font-size:20px;min-height:58px;padding:12px 32px}
+button.main:disabled{opacity:.45;cursor:not-allowed}
+button.red{border-color:var(--red);color:var(--red)}
+button.lnk{border:0;background:none;text-decoration:underline;padding:6px 4px;min-height:44px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.msg{margin:12px 0 0;padding:10px 14px;border-left:5px solid var(--red);background:var(--soft);border-radius:0 6px 6px 0}
+.msg.ok{border-color:var(--ok)}
+.msg:empty{display:none}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1.5px solid var(--ink);font-size:16px;background:var(--bg);white-space:nowrap}
+.tag.p{background:var(--ink);color:var(--bg)}
+.tag button{min-height:28px;padding:0 6px;border:0;background:none;color:inherit;font-size:18px;line-height:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 20px}
+.hidden{display:none!important}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid var(--rule);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* Registre */
+.reg{border:2px solid var(--ink);border-radius:6px;background:var(--paper);overflow:hidden}
+.reg .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px 18px;border-bottom:2px solid var(--ink)}
+.reg .tools>div{flex:1 1 220px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--rule)}
+.chips button{flex:none;min-height:40px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--rule);font-size:15px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:700;padding:10px 12px;border-bottom:2px solid var(--ink);background:var(--paper)}
+td{padding:12px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.id{border-right:2px solid var(--red);font-weight:700;white-space:nowrap;color:var(--red)}
+td .tags{margin:0}td .tag{font-size:14px;padding:2px 10px}
+.empty{padding:36px 18px;text-align:center;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;padding:16px 18px;border-top:2px solid var(--ink)}
+.note{font-size:15px;color:var(--mute)}
+/* Accueil */
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--paper);border:2px solid var(--ink);border-radius:8px;max-width:620px;width:100%;padding:clamp(18px,4vw,32px);max-height:92vh;overflow:auto}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--rule);border-radius:6px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--ink)}
+.opt input{width:22px;height:22px;margin-top:3px;flex:none}
+.opt small{display:block;color:var(--mute);font-size:15px}
+@media(max-width:600px){.chips{display:none}body{font-size:17px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:14px}.stack td:empty{display:none}td.id{border-right:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="band">
+  <div><h1 id="regName">Registre des doléances</h1><p class="sub" id="regWhere">Le tableau est rangé sur cet ordinateur.</p></div>
+  <div class="row"><button id="install" type="button" class="hidden">Installer l'application</button><div class="count"><b id="nb">0</b> doléance(s) rangée(s)</div></div>
+</div></header>
+
+<main class="band">
+  <section class="step" aria-labelledby="s1">
+    <div class="hd"><span class="num">1</span><h2 id="s1">La doléance</h2></div>
+    <div class="bd">
+      <div class="pick">
+        <label class="big"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="32" height="23" rx="3"/><path d="M14 11l3-5h6l3 5"/><circle cx="20" cy="22" r="6"/></svg>Prendre une photo<small>avec le téléphone ou la tablette</small><input id="cam" type="file" accept="image/*" capture="environment"></label>
+        <label class="big"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 4h15l8 8v24H9z"/><path d="M24 4v8h8M14 20h12M14 26h12"/></svg>Choisir un fichier scanné<small>image JPG ou PNG</small><input id="scan" type="file" accept="image/*,application/pdf"></label>
+      </div>
+      <div class="prev hidden" id="prev"><img id="prevImg" alt="Aperçu de la doléance"><div><b id="prevName"></b><br><button class="lnk" id="prevDel" type="button">Retirer l'image</button></div></div>
+      <label class="l" for="txt">Ou bien recopier le texte ici</label>
+      <textarea id="txt" placeholder="Exemple : Le bus du matin a été supprimé…"></textarea>
+      <div class="row" style="margin-top:8px"><button class="lnk" id="ex" type="button">Essayer avec un exemple inventé</button></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <div class="hd"><span class="num">2</span><h2 id="s2">Classer</h2></div>
+    <div class="bd">
+      <div class="row"><button class="main" id="go" type="button" disabled>Classer</button><span id="wait" class="hidden"><span class="spin"></span> Lecture et classement en cours…</span></div>
+      <p class="note" id="how">La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille Civipedia.</p>
+      <p class="msg" id="m2"></p>
+    </div>
+  </section>
+
+  <section class="step hidden" id="res" aria-labelledby="s3">
+    <div class="hd"><span class="num">3</span><h2 id="s3">Vérifier et ranger</h2></div>
+    <div class="bd">
+      <label class="l" for="rResume">Ce que demande la personne</label>
+      <input type="text" id="rResume">
+      <label class="l">Thème principal</label>
+      <div class="tags" id="rP"></div>
+      <label class="l">Autres thèmes (3 au plus)</label>
+      <div class="tags" id="rS"></div>
+      <div class="grid2">
+        <div><label class="l" for="addT">Ajouter ou changer un thème</label><select id="addT"></select></div>
+        <div><label class="l" for="rType">Type de demande</label><select id="rType"></select></div>
+        <div><label class="l" for="rTon">Ton</label><select id="rTon"></select></div>
+        <div><label class="l" for="rLieu">Lieu concerné</label><input type="text" id="rLieu" placeholder="Commune, quartier…"></div>
+      </div>
+      <label class="l" for="rTexte">Texte de la doléance <span class="note">(noms et adresses masqués)</span></label>
+      <textarea id="rTexte"></textarea>
+      <div class="row" style="margin-top:16px"><button class="main" id="save" type="button">Ranger dans le registre</button><button id="cancel" type="button">Annuler</button></div>
+      <p class="msg" id="m3"></p>
+    </div>
+  </section>
+
+  <section class="reg" aria-labelledby="regT">
+    <div class="tools">
+      <div><h2 id="regT">Le registre</h2><span class="note">Une ligne par doléance. Appuyez sur un thème pour ne voir que celui-là.</span></div>
+      <div><label class="l" for="q" style="margin-top:0">Chercher un mot</label><input type="search" id="q" placeholder="bus, médecin, école…"></div>
+      <div><label class="l" for="fs" style="margin-top:0">Afficher le thème</label><select id="fs"></select></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="tbl"></div>
+    <div class="foot">
+      <button id="dl" type="button">Enregistrer le tableau sur l'ordinateur</button>
+      <button id="cp" type="button">Copier pour Excel</button>
+      <label class="lnk" style="display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline">Ouvrir un tableau déjà enregistré<input type="file" id="imp" accept=".csv,text/csv" class="hidden"></label>
+      <button class="lnk" id="settings" type="button">Réglages du registre et de la lecture</button>
+    </div>
+    <p class="msg" id="m4" style="margin:0 18px 18px"></p>
+  </section>
+  <p class="note">Exemples de doléances inventés pour l'essai. Grille : Domaines principaux V1 + thèmes du quotidien (méthode V0).</p>
+</main>
+
+<div class="ov hidden" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT">
+  <div class="dlg">
+    <h2 id="wT" style="font-size:30px">Bienvenue</h2>
+    <p>Avant de commencer, créons votre registre : un tableau avec une ligne par doléance.</p>
+    <label class="l" for="wName">Nom du registre</label>
+    <input type="text" id="wName" value="Registre des doléances">
+    <label class="l">Où ranger le tableau ?</label>
+    <label class="opt" id="optFolder"><input type="radio" name="where" value="folder"><span>Dans un dossier de mon ordinateur<small>Vous choisissez un dossier ; l'application y crée « Registre des doléances » avec le tableau, mis à jour à chaque ajout.</small></span></label>
+    <label class="opt"><input type="radio" name="where" value="local" checked><span>Dans cette application, sur cet ordinateur<small>Le tableau reste ici. Le bouton « Enregistrer le tableau » en fait une copie (fichier Excel/CSV) quand vous voulez.</small></span></label>
+    <label class="opt" style="opacity:.6;cursor:default"><input type="checkbox" disabled><span>Envoyer aussi une copie au Drive Civipedia<small>Bientôt disponible.</small></span></label>
+    <label class="l">Lecture automatique des doléances</label>
+    <label class="opt" style="border-style:dashed"><input type="file" id="cfgFile" accept=".json,application/json" class="hidden"><span><b>J'ai reçu un fichier de réglages</b><small>Choisissez-le : tout est réglé d'un coup, sans rien recopier.</small></span></label>
+    <p class="note" style="margin:12px 0 6px">Ou bien réglez à la main :</p>
+    <p class="note" style="margin:0 0 8px">Pour lire les photos, l'application utilise le service d'intelligence artificielle de votre structure. Demandez à votre service informatique le nom du service, la clé et le nom du modèle (il doit savoir lire les images).</p>
+    <select id="aiSvc"></select>
+    <div id="aiBox">
+      <div id="aiUrlBox"><label class="l" for="aiUrl">Adresse du service</label><input type="text" id="aiUrl" placeholder="https://…/v1"></div>
+      <label class="l" for="aiKey">Clé</label><input type="password" id="aiKey" autocomplete="off" placeholder="Collez la clé ici">
+      <label class="l" for="aiModel">Nom du modèle</label><input type="text" id="aiModel">
+      <p class="note">La clé reste sur cet ordinateur, dans l'application. Les photos sont envoyées à ce service pour être lues.</p>
+      <div class="row"><button type="button" id="aiTest">Tester la lecture</button><button type="button" class="lnk" id="cfgOut">Préparer un fichier de réglages pour un collègue</button></div>
+    </div>
+    <p class="msg" id="mW"></p>
+    <div class="row" style="margin-top:18px"><button class="main" id="wGo" type="button">Créer mon registre</button></div>
+  </div>
+</div>
+
+<script>
+{
+const V1=`SCIENCE=Science;MEDECINE=Médecine;SANTE=Santé;BIOLOGIE=Biologie;GENETIQUE=Génétique;NEUROSCIENCES=Neurosciences;PSYCHOLOGIE=Psychologie;PSYCHIATRIE=Psychiatrie;PHARMACOLOGIE=Pharmacologie;IMMUNOLOGIE=Immunologie;MICROBIOLOGIE=Microbiologie;BIOCHIMIE=Biochimie;PHYSIOLOGIE=Physiologie;ANATOMIE=Anatomie;PATHOLOGIE=Pathologie;CHIMIE=Chimie;PHYSIQUE=Physique;MATHEMATIQUES=Mathématiques;STATISTIQUES=Statistiques;DATA=Données;DATA_SCIENCE=Science des données;INTELLIGENCE_ARTIFICIELLE=Intelligence artificielle;MACHINE_LEARNING=Apprentissage automatique;INFORMATIQUE=Informatique;PROGRAMMATION=Programmation;BASES_DE_DONNEES=Bases de données;SQL=SQL;CYBERSECURITE=Cybersécurité;TECHNOLOGIE=Technologie;INGENIERIE=Ingénierie;ELECTRONIQUE=Électronique;MECANIQUE=Mécanique;ROBOTIQUE=Robotique;OPTIQUE=Optique;TELECOMMUNICATIONS=Télécommunications;INNOVATION=Innovation;RECHERCHE=Recherche;BREVETS=Brevets;NORMALISATION=Normalisation;VEILLE_SCIENTIFIQUE=Veille scientifique;VEILLE_TECHNOLOGIQUE=Veille technologique;VEILLE_STRATEGIQUE=Veille stratégique;VEILLE_CITOYENNE=Veille citoyenne;SCIENCE_CITOYENNE=Science citoyenne;INTELLIGENCE_COLLECTIVE=Intelligence collective;INTELLIGENCE_CITOYENNE=Intelligence citoyenne;HUMANITAIRE=Humanitaire;SOLIDARITE=Solidarité;ALTRUISME=Altruisme;COOPERATION=Coopération;BIEN_COMMUN=Bien commun;SOCIETE=Société;SCIENCES_SOCIALES=Sciences sociales;SOCIOLOGIE=Sociologie;ANTHROPOLOGIE=Anthropologie;DEMOGRAPHIE=Démographie;ECONOMIE=Économie;FINANCE=Finance;ENTREPRISE=Entreprise;ENTREPRENEURIAT=Entrepreneuriat;MANAGEMENT=Management;MARKETING=Marketing;COMMUNICATION=Communication;EDUCATION=Éducation;PEDAGOGIE=Pédagogie;DROIT=Droit;JUSTICE=Justice;POLITIQUE=Politique;GEOPOLITIQUE=Géopolitique;GOUVERNANCE=Gouvernance;POLITIQUES_PUBLIQUES=Politiques publiques;ETHIQUE=Éthique;PHILOSOPHIE=Philosophie;HISTOIRE=Histoire;ARCHEOLOGIE=Archéologie;GEOGRAPHIE=Géographie;ENVIRONNEMENT=Environnement;CLIMAT=Climat;ENERGIE=Énergie;ECOLOGIE=Écologie;DEVELOPPEMENT_DURABLE=Développement durable;AGRICULTURE=Agriculture;ALIMENTATION=Alimentation;NUTRITION=Nutrition;EAU=Eau;METEOROLOGIE=Météorologie;GEOLOGIE=Géologie;MINERALOGIE=Minéralogie;ASTRONOMIE=Astronomie;ESPACE=Espace;TRANSPORT=Transport;URBANISME=Urbanisme;HABITAT=Habitat;SECURITE=Sécurité;DEFENSE=Défense;CULTURE=Culture;ART=Art;MUSIQUE=Musique;LITTERATURE=Littérature;LANGAGE=Langage;LINGUISTIQUE=Linguistique;SPORT=Sport;PROSPECTIVE=Prospective;SYSTEMES_COMPLEXES=Systèmes complexes;ANALYSE_SYSTEMIQUE=Analyse systémique;INTERDISCIPLINARITE=Interdisciplinarité;TRANSDISCIPLINARITE=Transdisciplinarité`;
+const QUO=`POUVOIR_D_ACHAT=Pouvoir d'achat;FISCALITE=Impôts et taxes;SERVICES_PUBLICS=Services publics;ACCES_AUX_SOINS=Accès aux soins;EMPLOI=Emploi;RETRAITES=Retraites;PROTECTION_SOCIALE=Aides et protection sociale;LOGEMENT=Logement;MOBILITE=Déplacements du quotidien;NUMERIQUE=Numérique et démarches en ligne;HANDICAP=Handicap;DEMOCRATIE=Démocratie et participation;RURALITE=Vie à la campagne;COMMERCE_DE_PROXIMITE=Commerces de proximité;ENFANCE_JEUNESSE=Enfance et jeunesse;VIEILLISSEMENT=Vieillissement;A_CLASSER=À classer`;
+const parse=s=>s.split(';').map(x=>x.split('='));
+const T=new Map([...parse(QUO),...parse(V1)]);
+const QUO_CODES=parse(QUO).map(x=>x[0]);
+const NOYAU='SANTE EDUCATION TRANSPORT HABITAT URBANISME ENVIRONNEMENT CLIMAT ENERGIE EAU AGRICULTURE ALIMENTATION ECONOMIE ENTREPRISE SOLIDARITE JUSTICE DROIT SECURITE POLITIQUE GOUVERNANCE POLITIQUES_PUBLIQUES CULTURE SPORT TECHNOLOGIE BIEN_COMMUN VEILLE_CITOYENNE DEMOGRAPHIE'.split(' ');
+const TYPES=['Constat ou plainte','Demande de changement','Proposition concrète','Question','Témoignage','Remerciement'];
+const TONS=['Neutre','Inquiet','En colère','Résigné','Constructif'];
+const lab=c=>T.get(c)||c;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Exemples inventés (méthode V0 + quelques autres) */
+const EX=["Depuis que le cabinet a fermé, il faut 40 km pour voir un médecin. Ma mère de 82 ans ne conduit plus.","Le bus du matin a été supprimé. Mon fils rate le début des cours deux fois par semaine.","On pourrait installer des panneaux solaires sur le toit de l'école et revendre l'électricité.","La taxe foncière a augmenté de 15 %, et je dois tout faire en ligne alors que je n'ai pas internet.","La poste du village n'ouvre plus que deux matinées par semaine. Pour les personnes âgées c'est très compliqué.","Les loyers ont tellement monté que mes enfants ne peuvent plus se loger dans la commune où ils ont grandi."];
+let exI=0;
+
+/* Classement de secours, sans connexion : mots-clés simples */
+const KW={ACCES_AUX_SOINS:'médecin docteur cabinet urgences hôpital rendez-vous soins dentiste infirmi pharmacie',SANTE:'santé maladie malade',MOBILITE:'bus car train gare route voiture vélo conduire trajet transport',EDUCATION:'école collège lycée cours enseignant classe élève',ENFANCE_JEUNESSE:'enfant fils fille jeune crèche adolescent',ENERGIE:'électricité solaire panneaux énergie chauffage gaz éolien',CLIMAT:'climat chaleur canicule inondation sécheresse',FISCALITE:'impôt taxe tva foncière fiscal',NUMERIQUE:'internet en_ligne numérique ordinateur réseau',SERVICES_PUBLICS:'poste mairie guichet préfecture administration service_public',VIEILLISSEMENT:'âgé retraité ehpad dépendance ne_conduit_plus',RURALITE:'village campagne rural',LOGEMENT:'loyer logement logé loger appartement hlm',POUVOIR_D_ACHAT:'prix salaire fin_de_mois carburant',EMPLOI:'emploi chômage travail',SECURITE:'sécurité vol agression police',ENVIRONNEMENT:'pollution déchets nature arbres',EAU:'eau potable rivière',AGRICULTURE:'agriculteur ferme agricole',HANDICAP:'handicap fauteuil accessib',DEMOCRATIE:'référendum élus vote participation',COMMERCE_DE_PROXIMITE:'commerce boulangerie magasin centre_ville',BIEN_COMMUN:'revendre partag'};
+function localClassify(t){const s=' '+t.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g,' ');const sc=[];Object.entries(KW).forEach(([c,w],o)=>{let n=0;for(const k of w.split(' '))if(s.includes(' '+k.replace(/_/g,' ')))n++;if(n)sc.push([c,n,o])});sc.sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+  const codes=sc.map(x=>x[0]);const p=codes[0]||'A_CLASSER';
+  const type=/pourrait|propose|suggère|il faudrait installer/i.test(t)?'Proposition concrète':/\?/.test(t)?'Question':/merci/i.test(t)?'Remerciement':'Demande de changement';
+  return{texte:t,resume:t.split(/[.!?]/)[0].slice(0,120),theme_principal:p,themes_secondaires:codes.slice(1,4),type,ton:'Neutre',lieu:''}}
+
+/* État */
+const KEY='registre-doleances-v1';
+let st={name:'Registre des doléances',where:'local',rows:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=s}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let img=null,imgName='',origine='Texte saisi',cur=null,editId=null,filt='',dirH=null;
+
+/* Dossier sur l'ordinateur (navigateurs Chrome/Edge) */
+const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('registre-doleances',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function idbSet(k,v){const d=await idb();return new Promise(ok=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=ok})}
+async function idbGet(k){const d=await idb();return new Promise(ok=>{const r=d.transaction('h').objectStore('h').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}
+const canFolder='showDirectoryPicker' in window;
+async function writeFolder(){if(!dirH)return false;try{if(await dirH.queryPermission?.({mode:'readwrite'})!=='granted'&&await dirH.requestPermission?.({mode:'readwrite'})!=='granted')return false;
+  const f=await dirH.getFileHandle('registre-doleances.csv',{create:true});const w=await f.createWritable();await w.write(new Blob([csv()],{type:'text/csv'}));await w.close();return true}catch(e){return false}}
+
+/* Tableau CSV (point-virgule, pour Excel en français) */
+const COLS=['N°','Date','Origine','Fichier','Résumé','Thème principal','Autres thèmes','Tous les thèmes','Type de demande','Ton','Lieu','Texte','Vérifié'];
+const q=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const codes=r=>[r.principal,...r.secondaires].map(c=>'#'+c);
+function csv(){return '﻿'+[COLS.join(';'),...st.rows.map(r=>[r.id,r.date,r.origine,r.fichier,r.resume,'#'+r.principal,r.secondaires.map(c=>'#'+c).join(' '),codes(r).join(' '),r.type,r.ton,r.lieu,r.texte,r.verifie?'oui':'non'].map(q).join(';'))].join('\r\n')}
+function parseCsv(s){s=s.replace(/^﻿/,'');const out=[];let row=[],f='',i=0,inq=false;const sep=s.split('\n')[0].includes(';')?';':',';
+  for(;i<s.length;i++){const c=s[i];if(inq){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else inq=false}else f+=c}else if(c=='"')inq=true;else if(c==sep){row.push(f);f=''}else if(c=='\n'){row.push(f.replace(/\r$/,''));out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+
+/* Affichage */
+function head(){$('regName').textContent=st.name;$('nb').textContent=st.rows.length;
+  $('regWhere').textContent=st.where==='folder'?(dirH?'Le tableau est rangé dans le dossier « Registre des doléances » de votre ordinateur.':'Dossier de l\'ordinateur : appuyez sur « Réglages » pour le choisir à nouveau.'):'Le tableau est gardé sur cet ordinateur. Pensez à l\'enregistrer de temps en temps.'}
+function render(){head();
+  const cnt=new Map();for(const r of st.rows)for(const c of [r.principal,...r.secondaires])cnt.set(c,(cnt.get(c)||0)+1);
+  const ch=[...cnt].sort((a,b)=>b[1]-a[1]||lab(a[0]).localeCompare(lab(b[0]),'fr'));
+  $('fs').innerHTML=`<option value="">Tous les thèmes (${st.rows.length})</option>`+sorted([...cnt.keys()]).map(c=>`<option value="${esc(c)}"${filt===c?' selected':''}>${esc(lab(c))} (${cnt.get(c)})</option>`).join('');
+  const top=ch.slice(0,8);if(filt&&!top.some(x=>x[0]===filt)&&cnt.has(filt))top.push([filt,cnt.get(filt)]);
+  $('chips').innerHTML=`<button type="button" data-f="" aria-pressed="${!filt}">Tous les thèmes (${st.rows.length})</button>`+top.map(([c,n])=>`<button type="button" data-f="${esc(c)}" aria-pressed="${filt===c}" title="#${esc(c)}">${esc(lab(c))} (${n})</button>`).join('');
+  const qq=$('q').value.trim().toLowerCase();
+  const rows=st.rows.filter(r=>(!filt||r.principal===filt||r.secondaires.includes(filt))&&(!qq||(r.texte+' '+r.resume+' '+r.lieu).toLowerCase().includes(qq)));
+  if(!st.rows.length){$('tbl').innerHTML='<div class="empty">Le registre est vide. Ajoutez une première doléance en haut de la page.</div>';return}
+  if(!rows.length){$('tbl').innerHTML='<div class="empty">Aucune doléance ne correspond.</div>';return}
+  $('tbl').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Ce que demande la personne</th><th>Thèmes</th><th>Type</th><th></th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td class="id">${esc(r.id)}</td><td style="white-space:nowrap">${esc(r.date)}</td><td><b>${esc(r.resume)}</b><br><span class="note">${esc(r.texte.slice(0,160))}${r.texte.length>160?'…':''}</span></td><td><div class="tags">${[r.principal,...r.secondaires].map((c,i)=>`<span class="tag${i?'':' p'}" title="#${esc(c)}">${esc(lab(c))}</span>`).join('')}</div></td><td>${esc(r.type)}${r.verifie?'':'<br><span class="note">à relire</span>'}</td><td><button class="lnk" data-ed="${esc(r.id)}" type="button">Modifier</button><button class="lnk" data-del="${esc(r.id)}" type="button">Supprimer</button></td></tr>`).join('')}</tbody></table></div>`}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;render()};
+$('q').oninput=render;
+$('fs').onchange=e=>{filt=e.target.value;render()};
+$('tbl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){if(b.dataset.sure){st.rows=st.rows.filter(r=>r.id!==b.dataset.del);persist();writeFolder();render()}else{b.dataset.sure=1;b.textContent='Confirmer la suppression';b.classList.add('red')}}
+  if(b.dataset.ed){const r=st.rows.find(x=>x.id===b.dataset.ed);if(!r)return;editId=r.id;cur={...r,secondaires:[...r.secondaires]};showResult();$('save').textContent='Enregistrer les changements';$('res').scrollIntoView({behavior:'smooth'})}};
+
+/* Étape 1 */
+function ready(){$('go').disabled=!(img||$('txt').value.trim())}
+$('txt').oninput=ready;
+async function takeFile(f,o){$('m2').textContent='';if(!f)return;
+  if(f.type==='application/pdf'){$('m2').textContent='Pour l\'instant, choisissez une image (photo ou scan en JPG ou PNG). Les PDF arriveront bientôt.';return}
+  try{const bmp=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    img=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));imgName=f.name||'photo.jpg';origine=o;$('prevImg').src=URL.createObjectURL(img);$('prevName').textContent=imgName;$('prev').classList.remove('hidden');ready()}
+  catch(e){$('m2').textContent='Cette image ne peut pas être ouverte. Essayez une photo en JPG ou PNG.'}}
+$('cam').onchange=e=>takeFile(e.target.files[0],'Photo');
+$('scan').onchange=e=>takeFile(e.target.files[0],'Scan');
+$('prevDel').onclick=()=>{img=null;imgName='';$('prev').classList.add('hidden');$('cam').value=$('scan').value='';ready()};
+$('ex').onclick=()=>{$('txt').value=EX[exI++%EX.length];ready();$('txt').focus()};
+
+/* Étape 2 : lecture et classement */
+/* Services de lecture : Claude, ou tout service compatible OpenAI (OpenAI, Mistral, Gemini, Albert, service de la mairie…) */
+const SVC={none:{n:'Aucune (classement par mots-clés seulement)'},claude:{n:'Claude (Anthropic)',model:'claude-sonnet-5-5'},openai:{n:'OpenAI (ChatGPT)',url:'https://api.openai.com/v1'},mistral:{n:'Mistral AI',url:'https://api.mistral.ai/v1'},gemini:{n:'Gemini (Google)',url:'https://generativelanguage.googleapis.com/v1beta/openai'},albert:{n:'Albert (services publics)',url:'https://albert.api.etalab.gouv.fr/v1'},autre:{n:'Autre service compatible',url:''}};
+const AIK='registre-ia-v1';let ai={svc:'none',key:'',model:'',url:''};try{Object.assign(ai,JSON.parse(localStorage.getItem(AIK)||'{}'))}catch(e){}
+const b64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(b)});
+async function callAI(cfg,p,image){if(!cfg.key)throw{code:'nokey'};let res,txt;
+  if(cfg.svc==='claude'){const content=[];if(image)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(image)}});content.push({type:'text',text:p});
+    res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:4000,output_config:{effort:'low'},messages:[{role:'user',content}]})});
+    const j=await res.json().catch(()=>({}));if(!res.ok)throw{code:'api',status:res.status,message:j.error?.message||''};if(j.stop_reason==='refusal')throw{code:'api',message:'refus'};txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('')}
+  else{const base=(cfg.url||SVC[cfg.svc]?.url||'').replace(/\/+$/,'');if(!/^https:\/\//.test(base))throw{code:'nourl'};
+    const content=[{type:'text',text:p}];if(image)content.push({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+await b64(image)}});
+    res=await fetch(base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content}]})});
+    const j=await res.json().catch(()=>({}));if(!res.ok)throw{code:'api',status:res.status,message:j.error?.message||j.detail||''};const c=j.choices?.[0]?.message?.content;txt=Array.isArray(c)?c.map(x=>x.text||'').join(''):String(c||'')}
+  const m=txt.match(/\{[\s\S]*\}/);if(!m)throw{code:'api',message:'réponse illisible'};return JSON.parse(m[0])}
+const aiErr=e=>e&&e.code==='api'?(e.status===401||e.status===403?'La clé n\'est pas acceptée par le service. Vérifiez-la dans les Réglages.':e.status===404||e.status===400?'Le service ne reconnaît pas ce modèle, ou il ne sait pas lire les images. Vérifiez le nom du modèle dans les Réglages.':e.status===429?'Le service est saturé ou le crédit est épuisé. Réessayez plus tard.':'Le service de lecture a répondu une erreur'+(e.status?' ('+e.status+')':'')+'.'):e&&e.code==='nourl'?'L\'adresse du service manque dans les Réglages.':'Le service de lecture ne répond pas. Vérifiez la connexion internet, ou les Réglages.';
+let sampleP=null;const getSample=()=>sampleP||(sampleP=window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
+function prompt(text,hasImg){return `Tu aides des archivistes à classer des doléances citoyennes (France). ${hasImg?"L'image jointe est la photo ou le scan d'une doléance, souvent manuscrite. Recopie fidèlement son texte (corrige seulement les mots illisibles par [illisible]).":"Voici le texte d'une doléance :\n«"+text+"»"}
+Classe-la avec UNIQUEMENT ces libellés (code = sens) :
+${[...T].map(([c,l])=>c+' = '+l).join('\n')}
+Règles : un seul thème principal (le sujet sur lequel la personne veut une action) ; 0 à 3 thèmes secondaires ; le libellé le plus précis gagne (ACCES_AUX_SOINS plutôt que SANTE, MOBILITE pour les déplacements du quotidien) ; on classe ce qui est demandé, pas ce qui est cité en passant ; le lieu et le public ne sont pas des thèmes ; les libellés de disciplines savantes (SOCIOLOGIE, BIOCHIMIE…) seulement si la doléance parle de recherche ; si rien ne convient, A_CLASSER. N'invente aucun libellé.
+Réponds seulement en JSON : {"texte": "texte complet de la doléance, où les noms de personnes, adresses précises, téléphones et courriels sont remplacés par [nom], [adresse], [téléphone], [courriel]", "resume": "ce que demande la personne, une phrase courte commençant par un verbe", "theme_principal": "CODE", "themes_secondaires": ["CODE"], "type": "un parmi ${TYPES.join(' | ')}", "ton": "un parmi ${TONS.join(' | ')}", "lieu": "commune ou lieu cité, sinon vide"}`}
+function clean(o,txt){o=o||{};const ok=c=>T.has(String(c||'').replace(/^#/,'').toUpperCase())?String(c).replace(/^#/,'').toUpperCase():null;
+  const p=ok(o.theme_principal)||'A_CLASSER';const s=[...new Set((Array.isArray(o.themes_secondaires)?o.themes_secondaires:[]).map(ok).filter(c=>c&&c!==p))].slice(0,3);
+  return{texte:String(o.texte||txt||''),resume:String(o.resume||''),principal:p,secondaires:s,type:TYPES.includes(o.type)?o.type:'Demande de changement',ton:TONS.includes(o.ton)?o.ton:'Neutre',lieu:String(o.lieu||'')}}
+$('go').onclick=async()=>{const txt=$('txt').value.trim();$('m2').textContent='';$('m2').className='msg';$('go').disabled=true;$('wait').classList.remove('hidden');
+  let r=null,auto='';
+  try{const s=ai.svc!=='none'&&ai.key?null:await getSample();
+    if(ai.svc!=='none'&&ai.key){r=clean(await callAI(ai,prompt(txt,!!img),img),txt)}
+    else if(s){let images;if(img){const lim=await s.limits?.().catch(()=>null);if(lim&&lim.images)images=[img];else if(!txt)throw{code:'noimg'}}
+      const p=prompt(txt,!!images);let v;
+      try{v=s.json?await s.json(p,{images,modelTier:'default'}):null}catch(e){if(e&&e.code)throw e}
+      if(!v){const a=await s(p,{images,modelTier:'default'});const m=a.text.match(/\{[\s\S]*\}/);v=m?JSON.parse(m[0]):null}
+      r=clean(v,txt)}
+    else if(txt){r=clean(localClassify(txt),txt);auto='Classement approximatif : la lecture automatique n\'est pas disponible ici, seuls des mots-clés ont été utilisés. Vérifiez bien les thèmes.'}
+    else throw{code:'noimg'}}
+  catch(e){const why=ai.svc!=='none'&&ai.key?aiErr(e)+' ':'';
+    if(txt){r=clean(localClassify(txt),txt);auto=why+'Un classement simple par mots-clés a été fait. Vérifiez bien les thèmes.'}
+    else if(why){$('m2').textContent=why}
+    else{$('m2').textContent=e&&e.code==='noimg'?'La lecture des photos n\'est pas réglée. Ouvrez « Réglages du registre » pour choisir votre service, ou recopiez le texte dans la case.':'La lecture n\'a pas abouti. Réessayez dans un moment, ou recopiez le texte dans la case.'}}
+  $('wait').classList.add('hidden');ready();
+  if(r){editId=null;cur={...r,origine:img?origine:'Texte saisi',fichier:img?imgName:''};showResult();$('save').textContent='Ranger dans le registre';$('m3').textContent=auto;$('res').scrollIntoView({behavior:'smooth'})}};
+
+/* Étape 3 */
+function opts(sel,arr,v){sel.innerHTML=arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
+function tagsUI(){$('rP').innerHTML=`<span class="tag p" title="#${esc(cur.principal)}">${esc(lab(cur.principal))}</span>`;
+  $('rS').innerHTML=cur.secondaires.map(c=>`<span class="tag" title="#${esc(c)}">${esc(lab(c))}<button type="button" data-up="${esc(c)}" aria-label="Mettre en thème principal" title="Mettre en principal">↑</button><button type="button" data-rm="${esc(c)}" aria-label="Retirer ${esc(lab(c))}">×</button></span>`).join('')||'<span class="note">Aucun</span>'}
+$('rS').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rm)cur.secondaires=cur.secondaires.filter(c=>c!==b.dataset.rm);
+  if(b.dataset.up){const old=cur.principal;cur.principal=b.dataset.up;cur.secondaires=cur.secondaires.map(c=>c===b.dataset.up?old:c).filter(c=>c!=='A_CLASSER')}tagsUI()};
+const sorted=a=>a.slice().sort((x,y)=>lab(x).localeCompare(lab(y),'fr'));
+$('addT').innerHTML='<option value="">Choisir un thème…</option><optgroup label="Thèmes du quotidien">'+sorted(QUO_CODES).map(c=>`<option value="${c}">${esc(lab(c))}</option>`).join('')+'</optgroup><optgroup label="Thèmes fréquents">'+sorted(NOYAU).map(c=>`<option value="${c}">${esc(lab(c))}</option>`).join('')+'</optgroup><optgroup label="Toute la grille V1">'+sorted(parse(V1).map(x=>x[0])).map(c=>`<option value="${c}">${esc(lab(c))}</option>`).join('')+'</optgroup>';
+$('addT').onchange=e=>{const c=e.target.value;e.target.value='';if(!c||!cur)return;
+  if(cur.principal==='A_CLASSER'){cur.principal=c}else if(c!==cur.principal&&!cur.secondaires.includes(c)){if(cur.secondaires.length>=3){$('m3').textContent='Trois autres thèmes au plus. Retirez-en un d\'abord.';return}cur.secondaires.push(c)}$('m3').textContent='';tagsUI()};
+function showResult(){$('res').classList.remove('hidden');$('rResume').value=cur.resume;$('rTexte').value=cur.texte;$('rLieu').value=cur.lieu||'';opts($('rType'),TYPES,cur.type);opts($('rTon'),TONS,cur.ton);tagsUI();$('m3').textContent='';$('m3').className='msg'}
+const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+function nextId(){let m=0;for(const r of st.rows){const n=parseInt(String(r.id).replace(/\D/g,''),10);if(n>m)m=n}return 'D-'+String(m+1).padStart(4,'0')}
+$('save').onclick=async()=>{const r={...cur,resume:$('rResume').value.trim(),texte:$('rTexte').value.trim(),lieu:$('rLieu').value.trim(),type:$('rType').value,ton:$('rTon').value,verifie:true};
+  if(editId){const i=st.rows.findIndex(x=>x.id===editId);if(i>=0)st.rows[i]={...st.rows[i],...r}}else{r.id=nextId();r.date=today();st.rows.push(r)}
+  persist();const w=await writeFolder();const id=editId||r.id;editId=null;cur=null;$('res').classList.add('hidden');
+  $('txt').value='';$('prevDel').click();filt='';render();$('m4').className='msg ok';$('m4').textContent=`${id} est rangée dans le registre${w?' et dans le dossier de l\'ordinateur':''}.`;$('tbl').scrollIntoView({behavior:'smooth'})};
+$('cancel').onclick=()=>{cur=null;editId=null;$('res').classList.add('hidden')};
+
+/* Enregistrer, copier, ouvrir */
+let dlP=null;const getDl=()=>dlP||(dlP=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null));
+function plainDl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='registre-doleances.csv';document.body.appendChild(a);a.click();a.remove()}
+$('dl').onclick=async()=>{$('m4').className='msg';$('m4').textContent='';if(!st.rows.length){$('m4').textContent='Le registre est vide.';return}
+  if(await writeFolder()){$('m4').className='msg ok';$('m4').textContent='Le tableau est à jour dans le dossier « Registre des doléances ».';return}
+  const d=await getDl();if(d){try{await d.save({filename:'registre-doleances.csv',data:csv()});$('m4').className='msg ok';$('m4').textContent='Le tableau a été enregistré (registre-doleances.csv). Il s\'ouvre avec Excel ou LibreOffice.'}catch(e){$('m4').textContent=e&&e.code==='declined'?'Enregistrement annulé.':'L\'enregistrement n\'a pas pu se faire ici. Utilisez « Copier pour Excel ».'}}
+  else{try{plainDl();$('m4').className='msg ok';$('m4').textContent='Le tableau a été enregistré (registre-doleances.csv).'}catch(e){$('m4').textContent='L\'enregistrement n\'a pas pu se faire ici. Utilisez « Copier pour Excel ».'}}};
+$('cp').onclick=async()=>{const t=[COLS.join('\t'),...st.rows.map(r=>[r.id,r.date,r.origine,r.fichier,r.resume,'#'+r.principal,r.secondaires.map(c=>'#'+c).join(' '),codes(r).join(' '),r.type,r.ton,r.lieu,r.texte.replace(/\s+/g,' '),r.verifie?'oui':'non'].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(t);$('m4').className='msg ok';$('m4').textContent='Tableau copié. Ouvrez Excel ou LibreOffice et collez (Ctrl+V).'}catch(e){$('m4').className='msg';$('m4').textContent='La copie a été refusée par le navigateur.'}};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=parseCsv(await f.text());const h=rows.shift()||[];const ix=n=>h.indexOf(n);
+  if(ix('N°')<0||ix('Thème principal')<0){$('m4').className='msg';$('m4').textContent='Ce fichier ne ressemble pas à un registre de doléances.';return}
+  const un=s=>String(s||'').trim().replace(/^#/,'');
+  st.rows=rows.filter(r=>r[ix('N°')]).map(r=>({id:r[ix('N°')],date:r[ix('Date')]||'',origine:r[ix('Origine')]||'',fichier:r[ix('Fichier')]||'',resume:r[ix('Résumé')]||'',principal:un(r[ix('Thème principal')])||'A_CLASSER',secondaires:String(r[ix('Autres thèmes')]||'').split(/\s+/).map(un).filter(Boolean),type:r[ix('Type de demande')]||'',ton:r[ix('Ton')]||'',lieu:r[ix('Lieu')]||'',texte:r[ix('Texte')]||'',verifie:r[ix('Vérifié')]!=='non'}));
+  persist();render();$('m4').className='msg ok';$('m4').textContent=`${st.rows.length} doléance(s) ouvertes depuis ${f.name}.`;e.target.value=''};
+
+/* Accueil : création du registre */
+if(!canFolder)$('optFolder').classList.add('hidden');
+$('aiSvc').innerHTML=Object.entries(SVC).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
+function aiForm(){const v=$('aiSvc').value;$('aiBox').classList.toggle('hidden',v==='none');$('aiUrlBox').classList.toggle('hidden',v==='claude'||v==='none');
+  if(v!==ai.svc||!$('aiUrl').value)$('aiUrl').value=v===ai.svc&&ai.url?ai.url:(SVC[v]?.url||'');
+  if(v!==ai.svc)$('aiModel').value=SVC[v]?.model||'';$('aiModel').placeholder=v==='claude'?'claude-sonnet-5-5':'nom donné par votre service (modèle qui lit les images)'}
+$('aiSvc').onchange=aiForm;
+const aiRead=()=>({svc:$('aiSvc').value,key:$('aiKey').value.trim(),model:$('aiModel').value.trim(),url:$('aiUrl').value.trim()});
+$('aiTest').onclick=async()=>{const c=aiRead();$('mW').className='msg';$('mW').textContent='Test en cours…';
+  try{const v=await callAI(c,prompt(EX[1],false),null);const r=clean(v,EX[1]);$('mW').className='msg ok';$('mW').textContent='Ça marche. Exemple classé en : '+lab(r.principal)+'.'}catch(e){$('mW').textContent=aiErr(e)}};
+$('cfgFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+  try{const c=JSON.parse(await f.text());if(!c||c.type!=='registre-doleances-reglages'||!SVC[c.svc])throw 0;
+    $('aiSvc').value=c.svc;aiForm();$('aiKey').value=c.key||'';$('aiModel').value=c.model||'';$('aiUrl').value=c.url||SVC[c.svc].url||'';
+    $('mW').className='msg ok';$('mW').textContent='Réglages chargés ('+SVC[c.svc].n+'). Appuyez sur « Créer mon registre ».'}
+  catch(x){$('mW').className='msg';$('mW').textContent='Ce fichier n\'est pas un fichier de réglages du registre.'}};
+$('cfgOut').onclick=async()=>{const c={type:'registre-doleances-reglages',...aiRead()};const data=JSON.stringify(c,null,2);
+  const d=await getDl();try{if(d)await d.save({filename:'reglages-registre.json',data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='reglages-registre.json';document.body.appendChild(a);a.click();a.remove()}
+    $('mW').className='msg ok';$('mW').textContent='Fichier « reglages-registre.json » prêt. Il contient la clé : transmettez-le seulement aux personnes de votre structure.'}catch(x){$('mW').className='msg';$('mW').textContent='Le fichier n\'a pas pu être enregistré ici.'}};
+function welcome(){$('aiSvc').value=ai.svc;$('aiKey').value=ai.key;$('aiModel').value=ai.model||SVC[ai.svc]?.model||'';$('aiUrl').value=ai.url||SVC[ai.svc]?.url||'';aiForm();$('wName').value=st.name;$('welcome').classList.remove('hidden');$('wName').focus()}
+$('settings').onclick=welcome;
+$('wGo').onclick=async()=>{$('mW').textContent='';const where=document.querySelector('input[name=where]:checked').value;
+  st.name=$('wName').value.trim()||'Registre des doléances';
+  if(where==='folder'){try{const root=await window.showDirectoryPicker({mode:'readwrite'});dirH=await root.getDirectoryHandle('Registre des doléances',{create:true});await idbSet('dir',dirH).catch(()=>{});await writeFolder()}
+    catch(e){$('mW').textContent=e&&e.name==='AbortError'?'Aucun dossier choisi.':'Ce navigateur ne permet pas de choisir un dossier ici. Choisissez « Dans cette application ».';return}}
+  else dirH=null;
+  ai=aiRead();if(ai.svc==='none')ai.key='';try{localStorage.setItem(AIK,JSON.stringify(ai))}catch(e){}howText();
+  st.where=where;st.created=st.created||today();persist();$('welcome').classList.add('hidden');render()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.created)$('welcome').classList.add('hidden')});
+
+if(!st.created)welcome();
+if(canFolder&&st.where==='folder')idbGet('dir').then(h=>{if(h){dirH=h;head()}}).catch(()=>{});
+render();ready();
+/* Application installable */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.remove('hidden')});
+$('install').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('install').classList.add('hidden')};
+function howText(){if(ai.svc!=='none'&&ai.key){$('how').textContent='La doléance est lue par '+SVC[ai.svc].n+', puis rangée dans un ou plusieurs thèmes de la grille Civipedia.';return}
+  getSample().then(s=>{$('how').textContent=s?'La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille Civipedia.':'La lecture des photos n\'est pas encore réglée (voir « Réglages du registre ») : en attendant, recopiez le texte, il sera classé par mots-clés.'})}
+howText();
+}
+</script>
+</body>
+</html>
