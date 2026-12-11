@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échelle commerciale en 12 étapes</title>
+<meta name="claude:search" content="Tableau interactif d'une échelle commerciale en 12 étapes, de la détection d'une piste à la vente additionnelle. On clique sur une étape pour voir ses opportunités, leurs montants et la prochaine action. Ressemble à un entonnoir de ventes (pipeline) en barres horizontales.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* VOICE: sobre, tableau de pilotage
+   IDEA: une échelle à 12 barreaux, de 1 % à 101 %
+   PICTURE: l'échelle elle-même, chaque barreau cliquable
+   COLOUR and TYPE: blanc, encre, un bleu profond, ambre pour le gagné ; Figtree
+   LAYOUT: chiffres clés, échelle à gauche, détail de l'étape à droite */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#15181d,#e8eaee);--mute:light-dark(#5b636d,#9aa3ad);--line:light-dark(#e3e6ea,#262b33);--blue:#0a5cff;--soft:light-dark(#e8efff,#17233d);--amber:#ffb400;--red:#e6261f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.08;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi{border-top:3px solid var(--ink);padding-top:8px}.kpi b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;white-space:nowrap}.kpi span{color:var(--mute);font-size:14px}
+.kpi.win{border-color:var(--amber)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{font:600 14px Figtree,sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;cursor:pointer}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}
+.ladder{display:flex;flex-direction:column-reverse;gap:6px}
+.rung{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:44px}
+.rung:hover,.rung.on{background:var(--soft)}.rung:focus-visible{outline:2px solid var(--blue)}
+.pct{font-weight:800;text-align:right;white-space:nowrap}
+.bar{position:relative;height:30px;background:light-dark(#f3f4f6,#1a1e25);border-radius:4px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:light-dark(#b9cfff,#1f4fae);border-radius:4px;transition:width .3s}
+.bar.win i{background:light-dark(#ffd873,#8a6200)}
+.bar em{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 16px);text-shadow:0 0 4px var(--bg)}
+.n{font-weight:800;text-align:right}
+.phase{font-size:12px;color:var(--mute);margin:8px 0 0 68px}
+.detail{border-left:3px solid var(--blue);padding-left:18px}
+.detail h2{font-size:22px;margin:0 0 4px}.detail .def{color:var(--mute);margin:0 0 10px}
+.money{display:flex;gap:18px;margin-bottom:12px;flex-wrap:wrap}.money b{font-size:20px;white-space:nowrap}.money span{display:block;color:var(--mute);font-size:13px}
+.opp{border-top:1px solid var(--line);padding:9px 0}.opp b{font-weight:600}.opp .m{color:var(--mute);font-size:14px}
+.tagS{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--soft);margin-left:6px;white-space:nowrap}
+.tagS.Gagnée{background:var(--amber);color:#15181d}.tagS.Perdue{background:var(--red);color:#fff}
+.foot{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:24px;padding-top:10px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<div class="band">
+<h1>43 opportunités sur l'échelle en 12 étapes</h1>
+<p class="sub">De la simple piste (1 %) à la vente additionnelle (101 %). Cliquez sur une étape pour voir ce qu'il y a dedans.</p>
+<div class="kpis" id="kpis"></div>
+<div class="filters" id="filters"></div>
+<div class="grid"><div><div class="ladder" id="ladder"></div></div><div class="detail" id="detail"></div></div>
+<p class="foot">Données agrégées, sans nom d'organisation, de personne ni montant (relevé du 10/12/2026). Conçu par Anne Povie – Povie-Skopein IA.</p>
+</div>
+<script>
+{
+const E=[["1 %","Détection d'une opportunité","Une piste est repérée (événement, veille, recommandation), sans échange direct pour l'instant."],["10 %","Contact établi","Un premier échange a eu lieu avec un interlocuteur identifié."],["20 %","Écoute des besoins","Un rendez-vous a permis de comprendre le besoin de l'interlocuteur."],["30 %","Opportunité confirmée","Le besoin correspond à une offre et l'interlocuteur attend une proposition."],["40 %","Proposition commerciale","Une proposition, un devis ou une réponse à un appel d'offres a été envoyé."],["50 %","Négociation","On discute du contenu, du prix ou du calendrier."],["60 %","Ajustements","La proposition est corrigée pour tenir compte des retours."],["70 %","Suivi","La version finale est envoyée ; on relance jusqu'à la décision."],["80 %","Contrat signé","Le contrat, la convention ou le bon de commande est signé."],["90 %","Paiement reçu","Le client a payé (acompte ou totalité)."],["100 %","Service / produit livré","La prestation est réalisée ; on peut mesurer son impact."],["101 %","Upscale","On propose d'autres services au même client : une nouvelle opportunité commence."]];
+const W=[.01,.1,.2,.3,.4,.5,.6,.7,.8,.9,1,1.01];
+const O=[["",1,"En cours",0,"",""],["",5,"En cours",0,"",""],["",6,"En cours",0,"",""],["",2,"Perdue",0,"",""],["",8,"Gagnée",0,"",""],["",8,"Gagnée",0,"",""],["",2,"En cours",0,"",""],["",1,"En cours",0,"",""],["",1,"En cours",0,"",""],["",4,"En cours",0,"",""],["",1,"En cours",0,"",""],["",2,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En pause",0,"",""],["",0,"En cours",0,"",""],["",1,"En cours",0,"",""],["",0,"En cours",0,"",""],["",4,"En cours",0,"",""],["",4,"En cours",0,"",""],["",4,"Perdue",0,"",""],["",4,"Perdue",0,"",""],["",4,"Perdue",0,"",""],["",1,"En cours",0,"",""],["",1,"En cours",0,"",""],["",1,"En cours",0,"",""],["",2,"En cours",0,"",""],["",1,"En cours",0,"",""],["",1,"En cours",0,"",""],["",1,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En cours",0,"",""],["",3,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En cours",0,"",""],["",0,"En pause",0,"",""],["",0,"En cours",0,"",""],["",3,"En cours",0,"",""],["",0,"En cours",0,"",""],["",1,"En cours",0,"",""]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v.toLocaleString('fr-FR')+' €';
+const ST=["Toutes","En cours","Gagnée","Perdue","En pause"];
+let f="Toutes",cur=0;
+const live=o=>o[2]!=="Perdue";
+const kp=document.getElementById('kpis'),fl=document.getElementById('filters'),la=document.getElementById('ladder'),de=document.getElementById('detail');
+function kpis(){const est=O.filter(live).reduce((a,o)=>a+o[3],0),pond=O.filter(live).reduce((a,o)=>a+o[3]*W[o[1]],0);
+kp.innerHTML=`<div class="kpi"><b>${O.length}</b><span>opportunités</span></div><div class="kpi"><b>${O.filter(o=>o[2]==="En cours").length}</b><span>en cours</span></div><div class="kpi win"><b>${O.filter(o=>o[2]==="Gagnée").length}</b><span>gagnées (contrat signé)</span></div><div class="kpi"><b>${O.filter(o=>o[2]==="Perdue").length}</b><span>perdues</span></div>`;}
+function draw(){
+ fl.innerHTML=ST.map(s=>`<button class="${s===f?'on':''}" data-s="${s}">${s}</button>`).join('');
+ const sel=O.filter(o=>f==="Toutes"||o[2]===f),cnt=E.map((_,i)=>sel.filter(o=>o[1]===i).length),mx=Math.max(1,...cnt);
+ la.innerHTML=E.map((e,i)=>`<button class="rung${i===cur?' on':''}" data-i="${i}" aria-label="${esc(e[1])} : ${cnt[i]}"><span class="pct">${e[0]}</span><span class="bar${i>=8?' win':''}"><i style="width:${cnt[i]?Math.max(4,cnt[i]/mx*100):0}%"></i><em>${esc(e[1])}</em></span><span class="n">${cnt[i]}</span></button>`).join('');
+ const L=sel.filter(o=>o[1]===cur),e=E[cur],est=L.filter(live).reduce((a,o)=>a+o[3],0);
+ de.innerHTML=`<h2>${e[0]} · ${esc(e[1])}</h2><p class="def">${esc(e[2])}</p><div class="money"><div><b>${L.length}</b><span>opportunité${L.length>1?'s':''}</span></div></div>`+
+ (L.length?'<p class="def">Le détail de chaque opportunité reste dans le tableau interne de l\'équipe.</p>':'<p class="def">Aucune opportunité à cette étape pour l\'instant.</p>');
+}
+fl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){f=b.dataset.s;draw();}});
+la.addEventListener('click',ev=>{const b=ev.target.closest('.rung');if(b){cur=+b.dataset.i;draw();}});
+document.addEventListener('keydown',ev=>{if(ev.key==='ArrowUp'&&cur<11){cur++;draw();}if(ev.key==='ArrowDown'&&cur>0){cur--;draw();}});
+kpis();draw();
+}
+</script></body></html>
