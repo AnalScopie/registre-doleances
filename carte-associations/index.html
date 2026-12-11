@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte des associations – Saint-Nazaire</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono&display=swap">
+<style>
+:root{--petrole:#1f5a6b;--ink:#1d2328;--mute:#5d6870;--line:#d9dfe2;--paper:#f7f5f0;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);display:flex;flex-direction:column}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex:none}
+header h1{font-size:16px;font-weight:600;margin:0;line-height:1.25}
+header h1 small{display:block;font-weight:400;color:#c3ccd1;font-size:13px}
+header .demo{margin-left:auto;font:12px "IBM Plex Mono",monospace;border:1px solid #fff6;padding:3px 8px;white-space:nowrap}
+.app{flex:1;display:grid;grid-template-columns:330px minmax(0,1fr);min-height:0}
+aside{background:var(--card);border-right:1px solid var(--line);overflow-y:auto;padding:16px}
+.mapwrap{position:relative}
+#map{position:absolute;inset:0;background:#e6eaec}
+.count{font-size:28px;font-weight:600;line-height:1;margin:0}
+.count span{font-size:14px;font-weight:400;color:var(--mute)}
+#status{font:13px "IBM Plex Mono",monospace;color:var(--mute);margin:6px 0 0}
+.search{width:100%;margin:14px 0 8px;font:16px "IBM Plex Sans",sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:0}
+.search:focus,.btn:focus-visible{outline:2px solid var(--petrole);outline-offset:1px}
+.btns{display:flex;gap:6px;margin-bottom:10px}
+.btn{font:600 13px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:#fff;border-radius:0;padding:6px 10px;cursor:pointer}
+h2{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 6px}
+.dom{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.dom input{width:17px;height:17px;accent-color:var(--petrole);margin:0}
+.dot{width:11px;height:11px;flex:none;display:inline-block}
+.dom .n{margin-left:auto;font:12px "IBM Plex Mono",monospace;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+.note a{color:var(--petrole)}
+.pin{border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+.clu{background:var(--petrole);color:#fff;font:600 13px "IBM Plex Sans",sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.pop h3{font-size:15px;margin:0 0 4px}.pop dl{margin:6px 0;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
+.pop dt{color:var(--mute)}.pop dd{margin:0}.pop .warn{font-size:11.5px;color:var(--mute);margin-top:6px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{border-radius:0}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border-right:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Carte des associations de Saint-Nazaire<small>Qui fait quoi, où, en un coup d'œil</small></h1>
+  <span class="demo">DÉMONSTRATION</span>
+</header>
+<div class="app">
+  <aside>
+    <p class="count" id="count">…</p>
+    <p id="status">Chargement des données publiques…</p>
+    <input class="search" id="q" type="search" placeholder="Chercher un nom, un sigle…" aria-label="Chercher une association">
+    <div class="btns"><button class="btn" id="all">Tout cocher</button><button class="btn" id="none">Tout décocher</button></div>
+    <h2>Thèmes</h2>
+    <div id="doms"></div>
+    <div class="note">
+      Source : base SIRENE (INSEE), via l'API publique Recherche d'entreprises, chargée en direct à l'ouverture. Seules les associations qui ont un numéro SIRET y figurent.<br>
+      Le thème est attribué automatiquement d'après le nom : à vérifier avant tout usage officiel.<br><br>
+      Conçu par <strong>Anne Povie</strong> – Povie-Skopein IA, Saint-Nazaire.<br>
+      Cartographie d'acteurs et données territoriales sur mesure, pour les communes, intercommunalités et réseaux associatifs.
+    </div>
+  </aside>
+  <div class="mapwrap"><div id="map"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script>
+// ---- Thèmes : règles par mots-clés sur le nom (simple, transparent, modifiable) ----
+const THEMES=[
+ ["Seniors","#7a5bb5",/(retrait[eé]|seniors?|a[iî]n[eé]s|[aâ]ge d'or|club des|ehpad|aide [aà] domicile)/i],
+ ["Sports et loisirs","#2e8b57",/(sport|foot|basket|handball|rugby|tennis|judo|karat|boxe|nata|natation|cycl|velo|vélo|course|athl|gym|danse sportive|voile|nautique|surf|kayak|aviron|golf|p[eé]tanque|boule|escrime|randonn|marche|ski|badminton|volley|tir |chasse|p[eê]che|equit|équit|stade|club|yoga|fitness|roller|skate)/i],
+ ["Arts et culture","#b8336a",/(th[eé][aâ]tre|musique|music|chor|chorale|orchestre|harmonie|fanfare|danse|artist|arts |art |cin[eé]|photo|culture|culturel|festival|spectacle|lecture|livre|biblio|patrimoine|histoire|m[eé]moire|langue|breton|po[eé]sie|peinture|chant |chanteur|jazz|rock)/i],
+ ["Social et solidarité","#d18f1a",/(solidar|entraide|social|secours|restos|alimentaire|logement|h[eé]bergement|famille|familial|quartier|centre social|accueil|droits|pr[eé]carit|caritati|emma[uü]s|croix|migrant|r[eé]fugi)/i],
+ ["Éducation et jeunesse","#2f6fb5",/([eé]cole|parents d|[eé]l[eè]ves|apel|fcpe|lyc[eé]e|coll[eè]ge|jeune|jeunesse|enfan|[eé]tudiant|scout|[eé]ducation|p[eé]riscolaire|cr[eè]che|mjc|amicale la[iï]que)/i],
+ ["Santé et handicap","#c8423c",/(sant[eé]|handicap|apf|adapei|malad|patient|cancer|diab|alzheimer|soin|m[eé]dical|hospit|addict|psy|sourd|aveugle|autis)/i],
+ ["Emploi et insertion","#e0702c",/(insertion|emploi|ch[oô]meur|formation|chantier|entreprise d'insertion|travail|m[eé]tier|apprenti)/i],
+ ["Environnement et cadre de vie","#6b8e23",/(environnement|nature|[eé]colog|jardin|biodivers|oiseau|ligue protection|climat|d[eé]chets|v[eé]lo|transition|brière|briere|estuaire|loire|littoral|la mer|plage|riverains|habitants)/i],
+ ["Citoyenneté et mémoire","#8a6a4f",/(anciens combattants|souvenir|m[eé]daill|citoyen|comit[eé] de jumelage|jumelage|droits de l'homme|ligue|amicale des|association des amis)/i],
+];
+const AUTRES=["Autres","#8c979e"];
+const themeOf=n=>{for(const t of THEMES){if(t[2].test(n))return t;}return AUTRES;};
+const ALL=[...THEMES,AUTRES];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=s=>String(s||'').toLowerCase().replace(/(^|[\s'’(-])([a-zàâçéèêëîïôûùüÿ])/g,(m,a,b)=>a+b.toUpperCase());
+
+// ---- Carte ----
+const map=L.map('map',{preferCanvas:true}).setView([47.2735,-2.2138],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© les contributeurs OpenStreetMap'}).addTo(map);
+const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,
+ iconCreateFunction:c=>{const n=c.getChildCount(),s=n<10?30:n<100?38:46;return L.divIcon({html:'<div class="clu" style="width:'+s+'px;height:'+s+'px">'+n+'</div>',className:'',iconSize:[s,s]});}});
+map.addLayer(clusters);
+
+const on=new Set(ALL.map(t=>t[0]));let q='';let markers=[];
+const render=()=>{
+  const vis=markers.filter(m=>on.has(m._t)&&(!q||m._txt.includes(q)));
+  clusters.clearLayers();clusters.addLayers(vis);
+  document.getElementById('count').innerHTML=vis.length.toLocaleString('fr-FR')+'<span> associations affichées sur '+markers.length.toLocaleString('fr-FR')+'</span>';
+};
+const panel=()=>{
+  const cnt={};markers.forEach(m=>cnt[m._t]=(cnt[m._t]||0)+1);
+  document.getElementById('doms').innerHTML=ALL.map(t=>'<label class="dom"><input type="checkbox" data-t="'+esc(t[0])+'"'+(on.has(t[0])?' checked':'')+'><span class="dot" style="background:'+t[1]+'"></span>'+esc(t[0])+'<span class="n">'+(cnt[t[0]]||0)+'</span></label>').join('');
+};
+document.getElementById('doms').addEventListener('change',e=>{const t=e.target.dataset.t;if(!t)return;e.target.checked?on.add(t):on.delete(t);render();});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render();});
+document.getElementById('all').onclick=()=>{ALL.forEach(t=>on.add(t[0]));panel();render();};
+document.getElementById('none').onclick=()=>{on.clear();panel();render();};
+
+// ---- Données : API publique Recherche d'entreprises (SIRENE), commune 44184 ----
+const API='https://recherche-entreprises.api.gouv.fr/search';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function page(p){
+  const u=API+'?code_commune=44184&est_association=true&etat_administratif=A&per_page=25&page='+p;
+  for(let k=0;k<4;k++){
+    const r=await fetch(u);
+    if(r.status===429){await sleep(1500);continue;}
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }
+  throw new Error('trop de requêtes');
+}
+function add(e){
+  const pts=(e.matching_etablissements&&e.matching_etablissements.length?e.matching_etablissements:[e.siege]).filter(x=>x&&x.latitude&&x.longitude&&String(x.commune||'44184')==='44184');
+  const nom=e.nom_complet||e.nom_raison_sociale||'';const sigle=e.sigle||'';
+  const t=themeOf(nom+' '+sigle);
+  pts.forEach(x=>{
+    const icon=L.divIcon({className:'',html:'<div class="pin" style="width:12px;height:12px;background:'+t[1]+'"></div>',iconSize:[12,12]});
+    const m=L.marker([+x.latitude,+x.longitude],{icon,title:nice(nom)});
+    const an=(e.date_creation||'').slice(0,4);
+    m.bindPopup(()=>'<div class="pop"><h3>'+esc(nice(nom))+'</h3><div><span class="dot" style="background:'+t[1]+'"></span> '+esc(t[0])+'</div><dl>'+
+      (x.adresse?'<dt>Adresse</dt><dd>'+esc(nice(x.adresse))+'</dd>':'')+(an?'<dt>Créée en</dt><dd>'+esc(an)+'</dd>':'')+
+      (e.complements&&e.complements.identifiant_association?'<dt>N° RNA</dt><dd>'+esc(e.complements.identifiant_association)+'</dd>':'')+'</dl>'+
+      '<a href="https://annuaire-entreprises.data.gouv.fr/entreprise/'+encodeURIComponent(e.siren)+'" target="_blank" rel="noopener">Fiche officielle ↗</a>'+
+      '<div class="warn">Thème attribué automatiquement d\'après le nom.</div></div>',{maxWidth:300});
+    m._t=t[0];m._txt=(nom+' '+sigle).toLowerCase();markers.push(m);
+  });
+}
+(async()=>{
+  const st=document.getElementById('status');
+  try{
+    const first=await page(1);(first.results||[]).forEach(add);
+    const n=Math.min(first.total_pages||1,400);
+    for(let p=2;p<=n;p++){
+      st.textContent='Chargement… page '+p+' sur '+n;
+      const d=await page(p);(d.results||[]).forEach(add);
+      if(p%5===0){panel();render();}
+      await sleep(180);
+    }
+    st.textContent='Données à jour au '+new Date().toLocaleDateString('fr-FR')+' ('+(first.total_results||markers.length)+' associations trouvées).';
+  }catch(err){
+    st.textContent='Les données publiques n\'ont pas pu être chargées ('+err.message+'). Vérifiez la connexion et rechargez la page.';
+  }
+  panel();render();
+})();
+</script>
+</body>
+</html>
