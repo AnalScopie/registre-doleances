@@ -4,87 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registre des doléances</title>
-<meta name="claude:search" content="Petite application de classement de doléances citoyennes pour archivistes. On prend une photo ou on choisit un scan, on appuie sur Classer, et la doléance est rangée dans un tableau, une ligne par doléance avec plusieurs thèmes, filtrable par thème. Aspect de registre papier ligné, gros boutons, vocabulaire simple. Le tableau s'enregistre sur l'ordinateur au format CSV pour Excel ou LibreOffice.">
+<meta name="claude:search" content="Petite application de classement de doléances citoyennes pour archivistes. On prend une photo ou on choisit un scan, on appuie sur Classer, et la doléance est rangée dans un tableau, une ligne par doléance avec plusieurs thèmes, filtrable par thème. Sobre, fond papier, gros boutons, vocabulaire simple. Le tableau s'enregistre sur l'ordinateur au format CSV pour Excel ou LibreOffice.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#18202b">
+<meta name="theme-color" content="#f7f6f1">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calme, clair, administratif bienveillant ; phrases courtes, mots de tous les jours.
-   IDEA: un registre d'archives relié : pages lignées, marge rouge, cotes D-0001 à l'encre.
-   PICTURE: le formulaire d'ajout en tête, puis le registre lui-même, grand tableau ligné.
-   COLOUR and TYPE: papier blanc, encre noire-bleue, marge rouge #b3122e ; Atkinson Hyperlegible, 18px.
-   LAYOUT: une colonne ; étapes 1-2-3 en grands blocs, registre pleine largeur, boutons de 52px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--paper:light-dark(#fbfbf9,#1c1f23);--ink:light-dark(#18202b,#eceae4);--mute:light-dark(#58606b,#a9adb3);--rule:light-dark(#d6dde5,#30353c);--red:light-dark(#b3122e,#ff6b7d);--soft:light-dark(#f2f4f7,#24282d);--ok:light-dark(#1f5f3a,#7fd3a0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
-header.top{border-bottom:4px double var(--ink);background:var(--paper)}
-header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-block:18px}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
-h2{font-size:24px;margin:0 0 6px}
-.sub{color:var(--mute);margin:4px 0 0;font-size:16px}
-.count{font-size:16px;color:var(--mute)}.count b{font-size:28px;color:var(--ink)}
-.step{border:2px solid var(--ink);border-radius:6px;background:var(--paper);margin-bottom:22px;position:relative}
-.step>.hd{display:flex;gap:14px;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--rule)}
-.num{font-weight:700;color:var(--red);font-size:24px}
-.step>.bd{padding:18px}
+/* Habillage : fond papier, encre presque noire, un seul accent bleu pétrole, aucun arrondi.
+   IBM Plex Sans pour le texte, IBM Plex Mono pour les cotes, chiffres et étiquettes. */
+:root{color-scheme:light;--bg:oklch(0.9698 0.0054 95.1);--paper:oklch(0.985 0.003 95.1);--ink:oklch(0.2002 0 0);--mute:oklch(0.4819 0 0);--rule:oklch(0.8637 0.0085 91.5);--acc:oklch(0.3948 0.0564 222.07);--soft:oklch(0.94 0.008 95.1);--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{color:var(--bg);background:var(--acc)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1100px;margin:0 auto}
+header.top{border-bottom:1px solid var(--rule)}
+header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-block:40px 32px}
+h1{font-size:clamp(28px,4vw,38px);font-weight:500;letter-spacing:-1px;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:21px;font-weight:500;letter-spacing:-.3px;margin:0 0 6px}
+.sub{color:var(--mute);margin:8px 0 0;font-size:15px}
+.count{font-size:13px;color:var(--mute);font-family:var(--mono)}.count b{font-size:28px;font-weight:500;color:var(--acc);margin-right:4px}
+.step{border-top:1px solid var(--rule);margin-bottom:8px;position:relative}
+.step>.hd{display:flex;gap:16px;align-items:baseline;padding:26px 0 8px}
+.num{font-family:var(--mono);font-weight:400;color:var(--acc);font-size:13px}
+.num::before{content:"0"}
+.step>.bd{padding:8px 0 30px 34px}
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
-.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:16px;border:2px dashed var(--mute);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:center}
-.big:hover,.big:focus-within{border-color:var(--red);border-style:solid}
-.big small{font-weight:400;color:var(--mute);font-size:15px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:16px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;text-align:center;position:relative}
+.big:hover,.big:focus-within{border-color:var(--acc)}
+.big small{font-weight:400;color:var(--mute);font-size:14px}
 .big input{position:absolute;opacity:0;width:1px;height:1px}
-.big svg{width:40px;height:40px}
-textarea,input[type=text],input[type=search],select{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%}
+.big svg{width:34px;height:34px;color:var(--acc)}
+textarea,input[type=text],input[type=search],input[type=password],select{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);padding:10px 12px;width:100%}
 textarea{min-height:120px;resize:vertical;padding-block:0;background-attachment:local;background-image:repeating-linear-gradient(transparent 0 26px,var(--rule) 26px 27px);line-height:27px}
-textarea:focus,input:focus,select:focus,button:focus-visible,.big:focus-within{outline:3px solid var(--red);outline-offset:2px}
-label.l{display:block;font-weight:700;margin:16px 0 6px}
+textarea:focus,input:focus,select:focus,button:focus-visible,.big:focus-within{outline:1px solid var(--acc);outline-offset:3px}
+label.l{display:block;font-weight:500;font-size:15px;margin:18px 0 6px}
 .prev{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap}
-.prev img{max-height:140px;max-width:200px;border:1px solid var(--rule);border-radius:4px}
-button{font:inherit;cursor:pointer;min-height:48px;border-radius:6px;padding:10px 18px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
-button.main{background:var(--ink);color:var(--bg);font-weight:700;font-size:20px;min-height:58px;padding:12px 32px}
-button.main:disabled{opacity:.45;cursor:not-allowed}
-button.red{border-color:var(--red);color:var(--red)}
-button.lnk{border:0;background:none;text-decoration:underline;padding:6px 4px;min-height:44px;color:var(--ink)}
+.prev img{max-height:140px;max-width:200px;border:1px solid var(--rule)}
+button{font:inherit;font-size:15px;cursor:pointer;min-height:46px;padding:10px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:500;font-size:17px;min-height:54px;padding:12px 32px}
+button.main:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button.main:disabled{opacity:.4;cursor:not-allowed;background:var(--acc);border-color:var(--acc)}
+button.red{border-color:var(--ink);background:var(--ink);color:var(--bg)!important;text-decoration:none!important}
+button.lnk,label.lnk{border:0;background:none;text-decoration:underline;text-underline-offset:5px;padding:6px 4px;min-height:44px;color:var(--acc);font-size:15px}
+button.lnk:hover{color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.msg{margin:12px 0 0;padding:10px 14px;border-left:5px solid var(--red);background:var(--soft);border-radius:0 6px 6px 0}
-.msg.ok{border-color:var(--ok)}
+.msg{margin:14px 0 0;padding:10px 14px;border-left:2px solid var(--ink);background:var(--soft);font-size:15px}
+.msg.ok{border-color:var(--acc)}
 .msg:empty{display:none}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
-.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;border:1.5px solid var(--ink);font-size:16px;background:var(--bg);white-space:nowrap}
-.tag.p{background:var(--ink);color:var(--bg)}
-.tag button{min-height:28px;padding:0 6px;border:0;background:none;color:inherit;font-size:18px;line-height:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--rule);font-size:14px;background:var(--paper);white-space:nowrap}
+.tag.p{border-color:var(--acc);color:var(--acc);font-weight:500}
+.tag button{min-height:26px;padding:0 5px;border:0;background:none;color:inherit;font-size:16px;line-height:1}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 20px}
 .hidden{display:none!important}
-.spin{display:inline-block;width:22px;height:22px;border:3px solid var(--rule);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--rule);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}
 @keyframes sp{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 /* Registre */
-.reg{border:2px solid var(--ink);border-radius:6px;background:var(--paper);overflow:hidden}
-.reg .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px 18px;border-bottom:2px solid var(--ink)}
+.reg{border-top:1px solid var(--ink);margin-top:24px}
+.reg .tools{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;padding:26px 0 20px;border-bottom:1px solid var(--rule)}
 .reg .tools>div{flex:1 1 220px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-bottom:1px solid var(--rule)}
-.chips button{flex:none;min-height:40px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--rule);font-size:15px;white-space:nowrap}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-table{width:100%;border-collapse:collapse;font-size:16px}
-th{text-align:left;font-size:14px;color:var(--mute);font-weight:700;padding:10px 12px;border-bottom:2px solid var(--ink);background:var(--paper)}
-td{padding:12px;border-bottom:1px solid var(--rule);vertical-align:top}
-td.id{border-right:2px solid var(--red);font-weight:700;white-space:nowrap;color:var(--red)}
-td .tags{margin:0}td .tag{font-size:14px;padding:2px 10px}
-.empty{padding:36px 18px;text-align:center;color:var(--mute)}
-.foot{display:flex;flex-wrap:wrap;gap:10px;padding:16px 18px;border-top:2px solid var(--ink)}
-.note{font-size:15px;color:var(--mute)}
+/* Graphique : répartition par thème */
+.chart{padding:22px 0 18px;border-bottom:1px solid var(--rule)}
+.chart:empty{display:none}
+.chart .ct{font-family:var(--mono);font-size:12px;color:var(--mute);margin:0 0 12px;display:flex;justify-content:space-between;gap:12px}
+.bars{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) 3.5em;gap:6px 14px;align-items:center}
+.bars button{display:contents;font:inherit;color:inherit}
+.bars .bl{font-size:14px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0;cursor:pointer}
+.bars .bt{height:14px;background:var(--soft);position:relative;cursor:pointer}
+.bars .bf{position:absolute;inset:0 auto 0 0;background:oklch(0.74 0.008 95)}
+.bars .bn{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right;cursor:pointer}
+.bars .on .bf,.bars .bt:hover .bf{background:var(--acc)}
+.bars .on.bl{color:var(--acc);font-weight:500}
+.bars .bl:hover{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.chips button{flex:none;min-height:36px;padding:3px 12px;border:1px solid var(--rule);font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-family:var(--mono);font-size:12px;color:var(--mute);font-weight:400;padding:12px;border-bottom:1px solid var(--ink)}
+td{padding:14px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+td b{font-weight:500}
+td.id{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--acc)}
+td .tags{margin:0}td .tag{font-size:13px;padding:1px 8px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;padding:20px 0;border-top:1px solid var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+footer.sig{border-top:1px solid var(--rule);margin-top:24px;padding-top:20px;font-size:12px;color:var(--mute);font-family:var(--mono);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 /* Accueil */
-.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
-.dlg{background:var(--paper);border:2px solid var(--ink);border-radius:8px;max-width:620px;width:100%;padding:clamp(18px,4vw,32px);max-height:92vh;overflow:auto}
-.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--rule);border-radius:6px;padding:12px 14px;margin-top:10px;cursor:pointer}
-.opt:has(input:checked){border-color:var(--ink)}
-.opt input{width:22px;height:22px;margin-top:3px;flex:none}
-.opt small{display:block;color:var(--mute);font-size:15px}
-@media(max-width:600px){.chips{display:none}body{font-size:17px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:14px}.stack td:empty{display:none}td.id{border-right:0}}
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 40%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--bg);border:1px solid var(--ink);max-width:620px;width:100%;padding:clamp(20px,4vw,36px);max-height:92vh;overflow:auto}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--rule);background:var(--paper);padding:12px 14px;margin-top:10px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc)}
+.opt input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--acc)}
+.opt small{display:block;color:var(--mute);font-size:14px}
+@media(max-width:600px){.step>.bd{padding-left:0}.chips{display:none}.bars{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}body{font-size:16px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-family:var(--mono);font-size:12px}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -113,7 +129,7 @@ td .tags{margin:0}td .tag{font-size:14px;padding:2px 10px}
     <div class="hd"><span class="num">2</span><h2 id="s2">Classer</h2></div>
     <div class="bd">
       <div class="row"><button class="main" id="go" type="button" disabled>Classer</button><span id="wait" class="hidden"><span class="spin"></span> Lecture et classement en cours…</span></div>
-      <p class="note" id="how">La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille Civipedia.</p>
+      <p class="note" id="how">La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille.</p>
       <p class="msg" id="m2"></p>
     </div>
   </section>
@@ -146,6 +162,7 @@ td .tags{margin:0}td .tag{font-size:14px;padding:2px 10px}
       <div><label class="l" for="q" style="margin-top:0">Chercher un mot</label><input type="search" id="q" placeholder="bus, médecin, école…"></div>
       <div><label class="l" for="fs" style="margin-top:0">Afficher le thème</label><select id="fs"></select></div>
     </div>
+    <div class="chart" id="chart" aria-label="Répartition des doléances par thème"></div>
     <div class="chips" id="chips"></div>
     <div id="tbl"></div>
     <div class="foot">
@@ -156,7 +173,8 @@ td .tags{margin:0}td .tag{font-size:14px;padding:2px 10px}
     </div>
     <p class="msg" id="m4" style="margin:0 18px 18px"></p>
   </section>
-  <p class="note">Exemples de doléances inventés pour l'essai. Grille : Domaines principaux V1 + thèmes du quotidien (méthode V0).</p>
+  <p class="note">Exemples de doléances inventés pour l'essai. Grille : domaines principaux (V1) et thèmes du quotidien (méthode V0).</p>
+  <footer class="sig"><span>Registre des doléances · données gardées sur cet ordinateur</span><span>Conçu par Anne Povie</span></footer>
 </main>
 
 <div class="ov hidden" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT">
@@ -168,7 +186,6 @@ td .tags{margin:0}td .tag{font-size:14px;padding:2px 10px}
     <label class="l">Où ranger le tableau ?</label>
     <label class="opt" id="optFolder"><input type="radio" name="where" value="folder"><span>Dans un dossier de mon ordinateur<small>Vous choisissez un dossier ; l'application y crée « Registre des doléances » avec le tableau, mis à jour à chaque ajout.</small></span></label>
     <label class="opt"><input type="radio" name="where" value="local" checked><span>Dans cette application, sur cet ordinateur<small>Le tableau reste ici. Le bouton « Enregistrer le tableau » en fait une copie (fichier Excel/CSV) quand vous voulez.</small></span></label>
-    <label class="opt" style="opacity:.6;cursor:default"><input type="checkbox" disabled><span>Envoyer aussi une copie au Drive Civipedia<small>Bientôt disponible.</small></span></label>
     <label class="l">Lecture automatique des doléances</label>
     <label class="opt" style="border-style:dashed"><input type="file" id="cfgFile" accept=".json,application/json" class="hidden"><span><b>J'ai reçu un fichier de réglages</b><small>Choisissez-le : tout est réglé d'un coup, sans rien recopier.</small></span></label>
     <p class="note" style="margin:12px 0 6px">Ou bien réglez à la main :</p>
@@ -244,11 +261,14 @@ function render(){head();
   $('fs').innerHTML=`<option value="">Tous les thèmes (${st.rows.length})</option>`+sorted([...cnt.keys()]).map(c=>`<option value="${esc(c)}"${filt===c?' selected':''}>${esc(lab(c))} (${cnt.get(c)})</option>`).join('');
   const top=ch.slice(0,8);if(filt&&!top.some(x=>x[0]===filt)&&cnt.has(filt))top.push([filt,cnt.get(filt)]);
   $('chips').innerHTML=`<button type="button" data-f="" aria-pressed="${!filt}">Tous les thèmes (${st.rows.length})</button>`+top.map(([c,n])=>`<button type="button" data-f="${esc(c)}" aria-pressed="${filt===c}" title="#${esc(c)}">${esc(lab(c))} (${n})</button>`).join('');
+  const mx=ch.length?ch[0][1]:0;
+  $('chart').innerHTML=ch.length?`<p class="ct"><span>Répartition par thème</span><span>${ch.length} thème(s)</span></p><div class="bars">${ch.slice(0,10).map(([c,n])=>`<button type="button" data-f="${esc(filt===c?'':c)}" title="#${esc(c)}"><span class="bl${filt===c?' on':''}">${esc(lab(c))}</span><span class="bt${filt===c?' on':''}"><span class="bf" style="width:${(n/mx*100).toFixed(1)}%"></span></span><span class="bn">${n}</span></button>`).join('')}</div>`:'';
   const qq=$('q').value.trim().toLowerCase();
   const rows=st.rows.filter(r=>(!filt||r.principal===filt||r.secondaires.includes(filt))&&(!qq||(r.texte+' '+r.resume+' '+r.lieu).toLowerCase().includes(qq)));
   if(!st.rows.length){$('tbl').innerHTML='<div class="empty">Le registre est vide. Ajoutez une première doléance en haut de la page.</div>';return}
   if(!rows.length){$('tbl').innerHTML='<div class="empty">Aucune doléance ne correspond.</div>';return}
   $('tbl').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Ce que demande la personne</th><th>Thèmes</th><th>Type</th><th></th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td class="id">${esc(r.id)}</td><td style="white-space:nowrap">${esc(r.date)}</td><td><b>${esc(r.resume)}</b><br><span class="note">${esc(r.texte.slice(0,160))}${r.texte.length>160?'…':''}</span></td><td><div class="tags">${[r.principal,...r.secondaires].map((c,i)=>`<span class="tag${i?'':' p'}" title="#${esc(c)}">${esc(lab(c))}</span>`).join('')}</div></td><td>${esc(r.type)}${r.verifie?'':'<br><span class="note">à relire</span>'}</td><td><button class="lnk" data-ed="${esc(r.id)}" type="button">Modifier</button><button class="lnk" data-del="${esc(r.id)}" type="button">Supprimer</button></td></tr>`).join('')}</tbody></table></div>`}
+$('chart').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;render()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;render()};
 $('q').oninput=render;
 $('fs').onchange=e=>{filt=e.target.value;render()};
@@ -382,8 +402,8 @@ render();ready();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.remove('hidden')});
 $('install').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('install').classList.add('hidden')};
-function howText(){if(ai.svc!=='none'&&ai.key){$('how').textContent='La doléance est lue par '+SVC[ai.svc].n+', puis rangée dans un ou plusieurs thèmes de la grille Civipedia.';return}
-  getSample().then(s=>{$('how').textContent=s?'La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille Civipedia.':'La lecture des photos n\'est pas encore réglée (voir « Réglages du registre ») : en attendant, recopiez le texte, il sera classé par mots-clés.'})}
+function howText(){if(ai.svc!=='none'&&ai.key){$('how').textContent='La doléance est lue par '+SVC[ai.svc].n+', puis rangée dans un ou plusieurs thèmes de la grille.';return}
+  getSample().then(s=>{$('how').textContent=s?'La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille.':'La lecture des photos n\'est pas encore réglée (voir « Réglages du registre ») : en attendant, recopiez le texte, il sera classé par mots-clés.'})}
 howText();
 }
 </script>
