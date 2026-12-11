@@ -3,7 +3,7 @@
 Petite application pour classer des doléances citoyennes, pensée pour les archivistes.
 
 1. On prend en photo une doléance, ou on choisit un scan.
-2. On appuie sur **Classer** : la doléance est lue et rangée dans un ou plusieurs thèmes (grille Civipedia « Domaines principaux V1 » + 16 thèmes du quotidien).
+2. On appuie sur **Classer** : la doléance est lue et rangée dans un ou plusieurs thèmes (grille « Domaines principaux V1 » + 16 thèmes du quotidien).
 3. On vérifie, puis on range la doléance dans le **registre** : une ligne par doléance, filtrable par thème, enregistrable en tableau Excel/LibreOffice (CSV).
 
 ## Où sont les données ?
