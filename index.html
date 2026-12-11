@@ -10,13 +10,14 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="i18n.js"></script>
 <style>
 /* Habillage : fond papier, encre presque noire, un seul accent bleu pétrole, aucun arrondi.
    IBM Plex Sans pour le texte, IBM Plex Mono pour les cotes, chiffres et étiquettes. */
 :root{color-scheme:light;--bg:oklch(0.9698 0.0054 95.1);--paper:oklch(0.985 0.003 95.1);--ink:oklch(0.2002 0 0);--mute:oklch(0.4819 0 0);--rule:oklch(0.8637 0.0085 91.5);--acc:oklch(0.3948 0.0564 222.07);--soft:oklch(0.94 0.008 95.1);--mono:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0;border-radius:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans","IBM Plex Sans Arabic","IBM Plex Sans Devanagari",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 ::selection{color:var(--bg);background:var(--acc)}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1100px;margin:0 auto}
 header.top{border-bottom:1px solid var(--rule)}
@@ -24,12 +25,12 @@ header .band{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;just
 h1{font-size:clamp(28px,4vw,38px);font-weight:500;letter-spacing:-1px;line-height:1.15;margin:0;text-wrap:balance}
 h2{font-size:21px;font-weight:500;letter-spacing:-.3px;margin:0 0 6px}
 .sub{color:var(--mute);margin:8px 0 0;font-size:15px}
-.count{font-size:13px;color:var(--mute);font-family:var(--mono)}.count b{font-size:28px;font-weight:500;color:var(--acc);margin-right:4px}
+.count{font-size:13px;color:var(--mute);font-family:var(--mono)}.count b{font-size:28px;font-weight:500;color:var(--acc);margin-inline-end:4px}
 .step{border-top:1px solid var(--rule);margin-bottom:8px;position:relative}
 .step>.hd{display:flex;gap:16px;align-items:baseline;padding:26px 0 8px}
 .num{font-family:var(--mono);font-weight:400;color:var(--acc);font-size:13px}
 .num::before{content:"0"}
-.step>.bd{padding:8px 0 30px 34px}
+.step>.bd{padding-block:8px 30px;padding-inline:34px 0}
 .pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
 .big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:16px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;text-align:center;position:relative}
 .big:hover,.big:focus-within{border-color:var(--acc)}
@@ -73,10 +74,10 @@ button.lnk:hover{color:var(--ink)}
 .chart .ct{font-family:var(--mono);font-size:12px;color:var(--mute);margin:0 0 12px;display:flex;justify-content:space-between;gap:12px}
 .bars{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) 3.5em;gap:6px 14px;align-items:center}
 .bars button{display:contents;font:inherit;color:inherit}
-.bars .bl{font-size:14px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0;cursor:pointer}
+.bars .bl{font-size:14px;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0;cursor:pointer}
 .bars .bt{height:14px;background:var(--soft);position:relative;cursor:pointer}
-.bars .bf{position:absolute;inset:0 auto 0 0;background:oklch(0.74 0.008 95)}
-.bars .bn{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right;cursor:pointer}
+.bars .bf{position:absolute;inset-block:0;inset-inline-start:0;background:oklch(0.74 0.008 95)}
+.bars .bn{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:end;cursor:pointer}
 .bars .on .bf,.bars .bt:hover .bf{background:var(--acc)}
 .bars .on.bl{color:var(--acc);font-weight:500}
 .bars .bl:hover{color:var(--acc)}
@@ -84,7 +85,7 @@ button.lnk:hover{color:var(--ink)}
 .chips button{flex:none;min-height:36px;padding:3px 12px;border:1px solid var(--rule);font-size:14px;white-space:nowrap}
 .chips button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:500}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-family:var(--mono);font-size:12px;color:var(--mute);font-weight:400;padding:12px;border-bottom:1px solid var(--ink)}
+th{text-align:start;font-family:var(--mono);font-size:12px;color:var(--mute);font-weight:400;padding:12px;border-bottom:1px solid var(--ink)}
 td{padding:14px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
 td b{font-weight:500}
 td.id{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--acc)}
@@ -100,106 +101,122 @@ footer.sig{border-top:1px solid var(--rule);margin-top:24px;padding-top:20px;fon
 .opt:has(input:checked){border-color:var(--acc)}
 .opt input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--acc)}
 .opt small{display:block;color:var(--mute);font-size:14px}
-@media(max-width:600px){.step>.bd{padding-left:0}.chips{display:none}.bars{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}body{font-size:16px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-family:var(--mono);font-size:12px}.stack td:empty{display:none}}
+/* Langues */
+:root:lang(ar){--mono:"IBM Plex Mono","IBM Plex Sans Arabic",ui-monospace,monospace}
+:root:lang(hi){--mono:"IBM Plex Mono","IBM Plex Sans Devanagari",ui-monospace,monospace}
+.langsel{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.langsel select{width:auto;min-height:40px;padding:6px 10px;font-size:15px}
+.dlg .langsel{justify-content:flex-end;margin-bottom:4px}
+[dir=rtl] .tag button,[dir=rtl] td.id{unicode-bidi:isolate}
+.tr{display:block;margin-top:4px;color:var(--acc)}
+@media(max-width:600px){.step>.bd{padding-inline-start:0}.chips{display:none}.bars{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}body{font-size:16px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-family:var(--mono);font-size:12px}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="band">
   <div><h1 id="regName">Registre des doléances</h1><p class="sub" id="regWhere">Le tableau est rangé sur cet ordinateur.</p></div>
-  <div class="row"><button id="install" type="button" class="hidden">Installer l'application</button><div class="count"><b id="nb">0</b> doléance(s) rangée(s)</div></div>
+  <div class="row"><label class="langsel"><span data-i>Langue</span><select class="lang" aria-label="Langue / Language"></select></label><button id="install" type="button" class="hidden" data-i>Installer l'application</button><div class="count"><b id="nb">0</b> <span data-i>doléance(s) rangée(s)</span></div></div>
 </div></header>
 
 <main class="band">
   <section class="step" aria-labelledby="s1">
-    <div class="hd"><span class="num">1</span><h2 id="s1">La doléance</h2></div>
+    <div class="hd"><span class="num">1</span><h2 id="s1" data-i>La doléance</h2></div>
     <div class="bd">
       <div class="pick">
-        <label class="big"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="32" height="23" rx="3"/><path d="M14 11l3-5h6l3 5"/><circle cx="20" cy="22" r="6"/></svg>Prendre une photo<small>avec le téléphone ou la tablette</small><input id="cam" type="file" accept="image/*" capture="environment"></label>
-        <label class="big"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 4h15l8 8v24H9z"/><path d="M24 4v8h8M14 20h12M14 26h12"/></svg>Choisir un fichier scanné<small>image JPG ou PNG</small><input id="scan" type="file" accept="image/*,application/pdf"></label>
+        <label class="big"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="32" height="23" rx="3"/><path d="M14 11l3-5h6l3 5"/><circle cx="20" cy="22" r="6"/></svg><span data-i>Prendre une photo</span><small data-i>avec le téléphone ou la tablette</small><input id="cam" type="file" accept="image/*" capture="environment"></label>
+        <label class="big"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 4h15l8 8v24H9z"/><path d="M24 4v8h8M14 20h12M14 26h12"/></svg><span data-i>Choisir un fichier scanné</span><small data-i>image JPG ou PNG</small><input id="scan" type="file" accept="image/*,application/pdf"></label>
       </div>
-      <div class="prev hidden" id="prev"><img id="prevImg" alt="Aperçu de la doléance"><div><b id="prevName"></b><br><button class="lnk" id="prevDel" type="button">Retirer l'image</button></div></div>
-      <label class="l" for="txt">Ou bien recopier le texte ici</label>
-      <textarea id="txt" placeholder="Exemple : Le bus du matin a été supprimé…"></textarea>
-      <div class="row" style="margin-top:8px"><button class="lnk" id="ex" type="button">Essayer avec un exemple inventé</button></div>
+      <div class="prev hidden" id="prev"><img id="prevImg" alt="Aperçu de la doléance" data-ia="alt"><div><b id="prevName"></b><br><button class="lnk" id="prevDel" type="button" data-i>Retirer l'image</button></div></div>
+      <label class="l" for="txt" data-i>Ou bien recopier le texte ici</label>
+      <textarea id="txt" dir="auto" placeholder="Exemple : Le bus du matin a été supprimé…" data-ia="placeholder"></textarea>
+      <div class="row" style="margin-top:8px"><button class="lnk" id="ex" type="button" data-i>Essayer avec un exemple inventé</button></div>
     </div>
   </section>
 
   <section class="step" aria-labelledby="s2">
-    <div class="hd"><span class="num">2</span><h2 id="s2">Classer</h2></div>
+    <div class="hd"><span class="num">2</span><h2 id="s2" data-i>Classer</h2></div>
     <div class="bd">
-      <div class="row"><button class="main" id="go" type="button" disabled>Classer</button><span id="wait" class="hidden"><span class="spin"></span> Lecture et classement en cours…</span></div>
+      <div class="row"><button class="main" id="go" type="button" disabled data-i>Classer</button><span id="wait" class="hidden"><span class="spin"></span> <span data-i>Lecture et classement en cours…</span></span></div>
       <p class="note" id="how">La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille.</p>
       <p class="msg" id="m2"></p>
     </div>
   </section>
 
   <section class="step hidden" id="res" aria-labelledby="s3">
-    <div class="hd"><span class="num">3</span><h2 id="s3">Vérifier et ranger</h2></div>
+    <div class="hd"><span class="num">3</span><h2 id="s3" data-i>Vérifier et ranger</h2></div>
     <div class="bd">
-      <label class="l" for="rResume">Ce que demande la personne</label>
-      <input type="text" id="rResume">
-      <label class="l">Thème principal</label>
+      <label class="l" for="rResume" data-i>Ce que demande la personne</label>
+      <input type="text" id="rResume" dir="auto">
+      <label class="l" data-i>Thème principal</label>
       <div class="tags" id="rP"></div>
-      <label class="l">Autres thèmes (3 au plus)</label>
+      <label class="l" data-i>Autres thèmes (3 au plus)</label>
       <div class="tags" id="rS"></div>
       <div class="grid2">
-        <div><label class="l" for="addT">Ajouter ou changer un thème</label><select id="addT"></select></div>
-        <div><label class="l" for="rType">Type de demande</label><select id="rType"></select></div>
-        <div><label class="l" for="rTon">Ton</label><select id="rTon"></select></div>
-        <div><label class="l" for="rLieu">Lieu concerné</label><input type="text" id="rLieu" placeholder="Commune, quartier…"></div>
+        <div><label class="l" for="addT" data-i>Ajouter ou changer un thème</label><select id="addT"></select></div>
+        <div><label class="l" for="rType" data-i>Type de demande</label><select id="rType"></select></div>
+        <div><label class="l" for="rTon" data-i>Ton</label><select id="rTon"></select></div>
+        <div><label class="l" for="rLieu" data-i>Lieu concerné</label><input type="text" id="rLieu" dir="auto" placeholder="Commune, quartier…" data-ia="placeholder"></div>
+        <div><label class="l" for="rLangue" data-i>Langue de la doléance</label><input type="text" id="rLangue" dir="auto"></div>
       </div>
-      <label class="l" for="rTexte">Texte de la doléance <span class="note">(noms et adresses masqués)</span></label>
-      <textarea id="rTexte"></textarea>
-      <div class="row" style="margin-top:16px"><button class="main" id="save" type="button">Ranger dans le registre</button><button id="cancel" type="button">Annuler</button></div>
+      <label class="l" for="rTexte"><span data-i>Texte de la doléance</span> <span class="note" data-i>(noms et adresses masqués)</span></label>
+      <textarea id="rTexte" dir="auto"></textarea>
+      <div id="rTradBox"><label class="l" for="rTrad"><span data-i>Traduction</span> <span class="note" id="rTradL"></span></label>
+      <textarea id="rTrad" dir="auto"></textarea></div>
+      <div class="row" style="margin-top:16px"><button class="main" id="save" type="button">Ranger dans le registre</button><button id="cancel" type="button" data-i>Annuler</button></div>
       <p class="msg" id="m3"></p>
     </div>
   </section>
 
   <section class="reg" aria-labelledby="regT">
     <div class="tools">
-      <div><h2 id="regT">Le registre</h2><span class="note">Une ligne par doléance. Appuyez sur un thème pour ne voir que celui-là.</span></div>
-      <div><label class="l" for="q" style="margin-top:0">Chercher un mot</label><input type="search" id="q" placeholder="bus, médecin, école…"></div>
-      <div><label class="l" for="fs" style="margin-top:0">Afficher le thème</label><select id="fs"></select></div>
+      <div><h2 id="regT" data-i>Le registre</h2><span class="note" data-i>Une ligne par doléance. Appuyez sur un thème pour ne voir que celui-là.</span></div>
+      <div><label class="l" for="q" style="margin-top:0" data-i>Chercher un mot</label><input type="search" id="q" dir="auto" placeholder="bus, médecin, école…" data-ia="placeholder"></div>
+      <div><label class="l" for="fs" style="margin-top:0" data-i>Afficher le thème</label><select id="fs"></select></div>
     </div>
-    <div class="chart" id="chart" aria-label="Répartition des doléances par thème"></div>
+    <div class="chart" id="chart" aria-label="Répartition des doléances par thème" data-ia="aria-label"></div>
     <div class="chips" id="chips"></div>
     <div id="tbl"></div>
     <div class="foot">
-      <button id="dl" type="button">Enregistrer le tableau sur l'ordinateur</button>
-      <button id="cp" type="button">Copier pour Excel</button>
-      <label class="lnk" style="display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline">Ouvrir un tableau déjà enregistré<input type="file" id="imp" accept=".csv,text/csv" class="hidden"></label>
-      <button class="lnk" id="settings" type="button">Réglages du registre et de la lecture</button>
+      <button id="dl" type="button" data-i>Enregistrer le tableau sur l'ordinateur</button>
+      <button id="cp" type="button" data-i>Copier pour Excel</button>
+      <label class="lnk" style="display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline"><span data-i>Ouvrir un tableau déjà enregistré</span><input type="file" id="imp" accept=".csv,text/csv" class="hidden"></label>
+      <button class="lnk" id="settings" type="button" data-i>Réglages du registre et de la lecture</button>
     </div>
     <p class="msg" id="m4" style="margin:0 18px 18px"></p>
   </section>
-  <p class="note">Exemples de doléances inventés pour l'essai. Grille : domaines principaux (V1) et thèmes du quotidien (méthode V0).</p>
-  <footer class="sig"><span>Registre des doléances · données gardées sur cet ordinateur</span><span>Conçu par Anne Povie</span></footer>
+  <p class="note" id="mt" data-i hidden>Traduction automatique de l'interface, à relire par une personne de la langue.</p>
+  <p class="note" data-i>Exemples de doléances inventés pour l'essai. Grille : domaines principaux (V1) et thèmes du quotidien (méthode V0).</p>
+  <footer class="sig"><span data-i>Registre des doléances · données gardées sur cet ordinateur</span><span data-i>Conçu par Anne Povie</span></footer>
 </main>
 
 <div class="ov hidden" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wT">
   <div class="dlg">
-    <h2 id="wT" style="font-size:30px">Bienvenue</h2>
-    <p>Avant de commencer, créons votre registre : un tableau avec une ligne par doléance.</p>
-    <label class="l" for="wName">Nom du registre</label>
-    <input type="text" id="wName" value="Registre des doléances">
-    <label class="l">Où ranger le tableau ?</label>
-    <label class="opt" id="optFolder"><input type="radio" name="where" value="folder"><span>Dans un dossier de mon ordinateur<small>Vous choisissez un dossier ; l'application y crée « Registre des doléances » avec le tableau, mis à jour à chaque ajout.</small></span></label>
-    <label class="opt"><input type="radio" name="where" value="local" checked><span>Dans cette application, sur cet ordinateur<small>Le tableau reste ici. Le bouton « Enregistrer le tableau » en fait une copie (fichier Excel/CSV) quand vous voulez.</small></span></label>
-    <label class="l">Lecture automatique des doléances</label>
-    <label class="opt" style="border-style:dashed"><input type="file" id="cfgFile" accept=".json,application/json" class="hidden"><span><b>J'ai reçu un fichier de réglages</b><small>Choisissez-le : tout est réglé d'un coup, sans rien recopier.</small></span></label>
-    <p class="note" style="margin:12px 0 6px">Ou bien réglez à la main :</p>
-    <p class="note" style="margin:0 0 8px">Pour lire les photos, l'application utilise le service d'intelligence artificielle de votre structure. Demandez à votre service informatique le nom du service, la clé et le nom du modèle (il doit savoir lire les images).</p>
+    <div class="langsel"><select class="lang" aria-label="Langue / Language"></select></div>
+    <h2 id="wT" style="font-size:30px" data-i>Bienvenue</h2>
+    <p data-i>Avant de commencer, créons votre registre : un tableau avec une ligne par doléance.</p>
+    <label class="l" for="wName" data-i>Nom du registre</label>
+    <input type="text" id="wName" dir="auto" value="Registre des doléances">
+    <label class="l" data-i>Où ranger le tableau ?</label>
+    <label class="opt" id="optFolder"><input type="radio" name="where" value="folder"><span><span data-i>Dans un dossier de mon ordinateur</span><small data-i>Vous choisissez un dossier ; l'application y crée « Registre des doléances » avec le tableau, mis à jour à chaque ajout.</small></span></label>
+    <label class="opt"><input type="radio" name="where" value="local" checked><span><span data-i>Dans cette application, sur cet ordinateur</span><small data-i>Le tableau reste ici. Le bouton « Enregistrer le tableau » en fait une copie (fichier Excel/CSV) quand vous voulez.</small></span></label>
+    <label class="l" data-i>Lecture automatique des doléances</label>
+    <label class="opt" style="border-style:dashed"><input type="file" id="cfgFile" accept=".json,application/json" class="hidden"><span><b data-i>J'ai reçu un fichier de réglages</b><small data-i>Choisissez-le : tout est réglé d'un coup, sans rien recopier.</small></span></label>
+    <p class="note" style="margin:12px 0 6px" data-i>Ou bien réglez à la main :</p>
+    <p class="note" style="margin:0 0 8px" data-i>Pour lire les photos, l'application utilise le service d'intelligence artificielle de votre structure. Demandez à votre service informatique le nom du service, la clé et le nom du modèle (il doit savoir lire les images).</p>
     <select id="aiSvc"></select>
     <div id="aiBox">
-      <div id="aiUrlBox"><label class="l" for="aiUrl">Adresse du service</label><input type="text" id="aiUrl" placeholder="https://…/v1"></div>
-      <label class="l" for="aiKey">Clé</label><input type="password" id="aiKey" autocomplete="off" placeholder="Collez la clé ici">
-      <label class="l" for="aiModel">Nom du modèle</label><input type="text" id="aiModel">
-      <p class="note">La clé reste sur cet ordinateur, dans l'application. Les photos sont envoyées à ce service pour être lues.</p>
-      <div class="row"><button type="button" id="aiTest">Tester la lecture</button><button type="button" class="lnk" id="cfgOut">Préparer un fichier de réglages pour un collègue</button></div>
+      <div id="aiUrlBox"><label class="l" for="aiUrl" data-i>Adresse du service</label><input type="text" id="aiUrl" placeholder="https://…/v1"></div>
+      <label class="l" for="aiKey" data-i>Clé</label><input type="password" id="aiKey" autocomplete="off" placeholder="Collez la clé ici" data-ia="placeholder">
+      <label class="l" for="aiModel" data-i>Nom du modèle</label><input type="text" id="aiModel">
+      <p class="note" data-i>La clé reste sur cet ordinateur, dans l'application. Les photos sont envoyées à ce service pour être lues.</p>
+      <div class="row"><button type="button" id="aiTest" data-i>Tester la lecture</button><button type="button" class="lnk" id="cfgOut" data-i>Préparer un fichier de réglages pour un collègue</button></div>
     </div>
+    <label class="l" for="trad" data-i>Traduire les doléances en</label>
+    <select id="trad"></select>
+    <p class="note" style="margin:6px 0 0" data-i>La traduction se fait pendant la lecture automatique. Elle est ajoutée au tableau, à côté du texte d'origine.</p>
     <p class="msg" id="mW"></p>
-    <div class="row" style="margin-top:18px"><button class="main" id="wGo" type="button">Créer mon registre</button></div>
+    <div class="row" style="margin-top:18px"><button class="main" id="wGo" type="button" data-i>Créer mon registre</button></div>
   </div>
 </div>
 
@@ -213,24 +230,34 @@ const QUO_CODES=parse(QUO).map(x=>x[0]);
 const NOYAU='SANTE EDUCATION TRANSPORT HABITAT URBANISME ENVIRONNEMENT CLIMAT ENERGIE EAU AGRICULTURE ALIMENTATION ECONOMIE ENTREPRISE SOLIDARITE JUSTICE DROIT SECURITE POLITIQUE GOUVERNANCE POLITIQUES_PUBLIQUES CULTURE SPORT TECHNOLOGIE BIEN_COMMUN VEILLE_CITOYENNE DEMOGRAPHIE'.split(' ');
 const TYPES=['Constat ou plainte','Demande de changement','Proposition concrète','Question','Témoignage','Remerciement'];
 const TONS=['Neutre','Inquiet','En colère','Résigné','Constructif'];
-const lab=c=>T.get(c)||c;
+/* Langues (textes dans i18n.js) */
+const I=window.REG_I18N,LANGS=I.LANGS;
+let lang=(()=>{const u=new URLSearchParams(location.search).get('lang');if(u&&LANGS[u])return u;try{const s=localStorage.getItem('registre-langue');if(s&&LANGS[s])return s}catch(e){}for(const l of navigator.languages||[navigator.language||'']){const k=String(l).slice(0,2).toLowerCase();if(LANGS[k])return k}return 'fr'})();
+const t=(s,v)=>{let r=(lang!=='fr'&&I.dict[lang]?.[s])||s;if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);return r};
+/* Retrouve la phrase française d'origine à partir d'une traduction (pour relire un tableau enregistré dans une autre langue) */
+const back=v=>{v=String(v??'').trim();for(const l of I.ORDER)for(const k in I.dict[l])if(I.dict[l][k]===v)return k;return v};
+const DEF='Registre des doléances';const isDef=n=>back(n)===DEF;
+const lab=c=>(lang!=='fr'&&I.themes[lang]?.[c])||T.get(c)||c;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Exemples inventés (méthode V0 + quelques autres) */
 const EX=["Depuis que le cabinet a fermé, il faut 40 km pour voir un médecin. Ma mère de 82 ans ne conduit plus.","Le bus du matin a été supprimé. Mon fils rate le début des cours deux fois par semaine.","On pourrait installer des panneaux solaires sur le toit de l'école et revendre l'électricité.","La taxe foncière a augmenté de 15 %, et je dois tout faire en ligne alors que je n'ai pas internet.","La poste du village n'ouvre plus que deux matinées par semaine. Pour les personnes âgées c'est très compliqué.","Les loyers ont tellement monté que mes enfants ne peuvent plus se loger dans la commune où ils ont grandi."];
-let exI=0;
+let exI=0;const exList=()=>lang!=='fr'&&I.EX[lang]?I.EX[lang]:EX;
 
 /* Classement de secours, sans connexion : mots-clés simples */
 const KW={ACCES_AUX_SOINS:'médecin docteur cabinet urgences hôpital rendez-vous soins dentiste infirmi pharmacie',SANTE:'santé maladie malade',MOBILITE:'bus car train gare route voiture vélo conduire trajet transport',EDUCATION:'école collège lycée cours enseignant classe élève',ENFANCE_JEUNESSE:'enfant fils fille jeune crèche adolescent',ENERGIE:'électricité solaire panneaux énergie chauffage gaz éolien',CLIMAT:'climat chaleur canicule inondation sécheresse',FISCALITE:'impôt taxe tva foncière fiscal',NUMERIQUE:'internet en_ligne numérique ordinateur réseau',SERVICES_PUBLICS:'poste mairie guichet préfecture administration service_public',VIEILLISSEMENT:'âgé retraité ehpad dépendance ne_conduit_plus',RURALITE:'village campagne rural',LOGEMENT:'loyer logement logé loger appartement hlm',POUVOIR_D_ACHAT:'prix salaire fin_de_mois carburant',EMPLOI:'emploi chômage travail',SECURITE:'sécurité vol agression police',ENVIRONNEMENT:'pollution déchets nature arbres',EAU:'eau potable rivière',AGRICULTURE:'agriculteur ferme agricole',HANDICAP:'handicap fauteuil accessib',DEMOCRATIE:'référendum élus vote participation',COMMERCE_DE_PROXIMITE:'commerce boulangerie magasin centre_ville',BIEN_COMMUN:'revendre partag'};
-function localClassify(t){const s=' '+t.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g,' ');const sc=[];Object.entries(KW).forEach(([c,w],o)=>{let n=0;for(const k of w.split(' '))if(s.includes(' '+k.replace(/_/g,' ')))n++;if(n)sc.push([c,n,o])});sc.sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
+/* Mots-clés anglais en plus (les autres langues passent par la lecture automatique) */
+Object.entries({ACCES_AUX_SOINS:'doctor gp surgery clinic hospital emergency appointment dentist nurse pharmacy',SANTE:'health illness sick',MOBILITE:'bus train station road drive driving commute transport bike',EDUCATION:'school college lessons teacher class pupil student',ENFANCE_JEUNESSE:'child children son daughter young nursery teenager',ENERGIE:'electricity solar panels energy heating gas wind',CLIMAT:'climate heat heatwave flood drought',FISCALITE:'tax taxes vat',NUMERIQUE:'internet online digital computer network',SERVICES_PUBLICS:'post_office town_hall counter administration public_service',VIEILLISSEMENT:'elderly old_people retired care_home',RURALITE:'village countryside rural',LOGEMENT:'rent rents housing home flat apartment',POUVOIR_D_ACHAT:'price prices wage salary fuel',EMPLOI:'job jobs unemployment work',SECURITE:'safety theft assault police',ENVIRONNEMENT:'pollution waste rubbish nature trees',EAU:'water river',AGRICULTURE:'farmer farm agricultural',HANDICAP:'disability disabled wheelchair accessib',DEMOCRATIE:'referendum elected vote participation',COMMERCE_DE_PROXIMITE:'shop shops bakery store high_street',BIEN_COMMUN:'sell shar'}).forEach(([c,w])=>KW[c]=(KW[c]?KW[c]+' ':'')+w);
+function localClassify(t){const s=' '+t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ');const sc=[];Object.entries(KW).forEach(([c,w],o)=>{let n=0;for(const k of w.split(' '))if(s.includes(' '+k.replace(/_/g,' ')))n++;if(n)sc.push([c,n,o])});sc.sort((a,b)=>b[1]-a[1]||a[2]-b[2]);
   const codes=sc.map(x=>x[0]);const p=codes[0]||'A_CLASSER';
-  const type=/pourrait|propose|suggère|il faudrait installer/i.test(t)?'Proposition concrète':/\?/.test(t)?'Question':/merci/i.test(t)?'Remerciement':'Demande de changement';
-  return{texte:t,resume:t.split(/[.!?]/)[0].slice(0,120),theme_principal:p,themes_secondaires:codes.slice(1,4),type,ton:'Neutre',lieu:''}}
+  const type=/pourrait|propose|suggère|il faudrait installer|could|should|suggest|propos/i.test(t)?'Proposition concrète':/[?؟]/.test(t)?'Question':/merci|thank/i.test(t)?'Remerciement':'Demande de changement';
+  return{texte:t,resume:t.split(/[.!?।؟]/)[0].slice(0,120),theme_principal:p,themes_secondaires:codes.slice(1,4),type,ton:'Neutre',lieu:'',langue:'',traduction:''}}
 
 /* État */
 const KEY='registre-doleances-v1';
-let st={name:'Registre des doléances',where:'local',rows:[]};
+let st={name:DEF,where:'local',rows:[]};
+const tradL=()=>st.trad===undefined?(lang==='fr'?'fr':'en'):st.trad;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=s}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 let img=null,imgName='',origine='Texte saisi',cur=null,editId=null,filt='',dirH=null;
@@ -243,51 +270,53 @@ const canFolder='showDirectoryPicker' in window;
 async function writeFolder(){if(!dirH)return false;try{if(await dirH.queryPermission?.({mode:'readwrite'})!=='granted'&&await dirH.requestPermission?.({mode:'readwrite'})!=='granted')return false;
   const f=await dirH.getFileHandle('registre-doleances.csv',{create:true});const w=await f.createWritable();await w.write(new Blob([csv()],{type:'text/csv'}));await w.close();return true}catch(e){return false}}
 
-/* Tableau CSV (point-virgule, pour Excel en français) */
-const COLS=['N°','Date','Origine','Fichier','Résumé','Thème principal','Autres thèmes','Tous les thèmes','Type de demande','Ton','Lieu','Texte','Vérifié'];
-const q=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+/* Tableau CSV : en-têtes et valeurs dans la langue choisie, codes des thèmes communs à toutes les langues.
+   Séparateur selon les habitudes d'Excel dans la langue (point-virgule en français et en indonésien, virgule ailleurs). */
+const COLS=['N°','Date','Origine','Fichier','Résumé','Thème principal','Autres thèmes','Tous les thèmes','Type de demande','Ton','Lieu','Texte','Langue','Traduction','Vérifié'];
+const q=v=>{v=String(v??'');return /[;,"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const codes=r=>[r.principal,...r.secondaires].map(c=>'#'+c);
-function csv(){return '﻿'+[COLS.join(';'),...st.rows.map(r=>[r.id,r.date,r.origine,r.fichier,r.resume,'#'+r.principal,r.secondaires.map(c=>'#'+c).join(' '),codes(r).join(' '),r.type,r.ton,r.lieu,r.texte,r.verifie?'oui':'non'].map(q).join(';'))].join('\r\n')}
+const line=r=>[r.id,r.date,t(r.origine),r.fichier,r.resume,'#'+r.principal,r.secondaires.map(c=>'#'+c).join(' '),codes(r).join(' '),t(r.type),t(r.ton),r.lieu,r.texte,r.langue||'',r.traduction||'',t(r.verifie?'oui':'non')];
+function csv(){const sep=LANGS[lang].sep;return '﻿'+[COLS.map(t).join(sep),...st.rows.map(r=>line(r).map(q).join(sep))].join('\r\n')}
 function parseCsv(s){s=s.replace(/^﻿/,'');const out=[];let row=[],f='',i=0,inq=false;const sep=s.split('\n')[0].includes(';')?';':',';
   for(;i<s.length;i++){const c=s[i];if(inq){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else inq=false}else f+=c}else if(c=='"')inq=true;else if(c==sep){row.push(f);f=''}else if(c=='\n'){row.push(f.replace(/\r$/,''));out.push(row);row=[];f=''}else f+=c}
   if(f||row.length){row.push(f);out.push(row)}return out}
 
 /* Affichage */
-function head(){$('regName').textContent=st.name;$('nb').textContent=st.rows.length;
-  $('regWhere').textContent=st.where==='folder'?(dirH?'Le tableau est rangé dans le dossier « Registre des doléances » de votre ordinateur.':'Dossier de l\'ordinateur : appuyez sur « Réglages » pour le choisir à nouveau.'):'Le tableau est gardé sur cet ordinateur. Pensez à l\'enregistrer de temps en temps.'}
+function head(){$('regName').textContent=isDef(st.name)?t(DEF):st.name;$('nb').textContent=st.rows.length;
+  $('regWhere').textContent=t(st.where==='folder'?(dirH?'Le tableau est rangé dans le dossier « Registre des doléances » de votre ordinateur.':'Dossier de l\'ordinateur : appuyez sur « Réglages » pour le choisir à nouveau.'):'Le tableau est gardé sur cet ordinateur. Pensez à l\'enregistrer de temps en temps.')}
 function render(){head();
   const cnt=new Map();for(const r of st.rows)for(const c of [r.principal,...r.secondaires])cnt.set(c,(cnt.get(c)||0)+1);
-  const ch=[...cnt].sort((a,b)=>b[1]-a[1]||lab(a[0]).localeCompare(lab(b[0]),'fr'));
-  $('fs').innerHTML=`<option value="">Tous les thèmes (${st.rows.length})</option>`+sorted([...cnt.keys()]).map(c=>`<option value="${esc(c)}"${filt===c?' selected':''}>${esc(lab(c))} (${cnt.get(c)})</option>`).join('');
+  const ch=[...cnt].sort((a,b)=>b[1]-a[1]||lab(a[0]).localeCompare(lab(b[0]),lang));
+  $('fs').innerHTML=`<option value="">${esc(t('Tous les thèmes ({n})',{n:st.rows.length}))}</option>`+sorted([...cnt.keys()]).map(c=>`<option value="${esc(c)}"${filt===c?' selected':''}>${esc(lab(c))} (${cnt.get(c)})</option>`).join('');
   const top=ch.slice(0,8);if(filt&&!top.some(x=>x[0]===filt)&&cnt.has(filt))top.push([filt,cnt.get(filt)]);
-  $('chips').innerHTML=`<button type="button" data-f="" aria-pressed="${!filt}">Tous les thèmes (${st.rows.length})</button>`+top.map(([c,n])=>`<button type="button" data-f="${esc(c)}" aria-pressed="${filt===c}" title="#${esc(c)}">${esc(lab(c))} (${n})</button>`).join('');
+  $('chips').innerHTML=`<button type="button" data-f="" aria-pressed="${!filt}">${esc(t('Tous les thèmes ({n})',{n:st.rows.length}))}</button>`+top.map(([c,n])=>`<button type="button" data-f="${esc(c)}" aria-pressed="${filt===c}" title="#${esc(c)}">${esc(lab(c))} (${n})</button>`).join('');
   const mx=ch.length?ch[0][1]:0;
-  $('chart').innerHTML=ch.length?`<p class="ct"><span>Répartition par thème</span><span>${ch.length} thème(s)</span></p><div class="bars">${ch.slice(0,10).map(([c,n])=>`<button type="button" data-f="${esc(filt===c?'':c)}" title="#${esc(c)}"><span class="bl${filt===c?' on':''}">${esc(lab(c))}</span><span class="bt${filt===c?' on':''}"><span class="bf" style="width:${(n/mx*100).toFixed(1)}%"></span></span><span class="bn">${n}</span></button>`).join('')}</div>`:'';
+  $('chart').innerHTML=ch.length?`<p class="ct"><span>${esc(t('Répartition par thème'))}</span><span>${esc(t('{n} thème(s)',{n:ch.length}))}</span></p><div class="bars">${ch.slice(0,10).map(([c,n])=>`<button type="button" data-f="${esc(filt===c?'':c)}" title="#${esc(c)}"><span class="bl${filt===c?' on':''}">${esc(lab(c))}</span><span class="bt${filt===c?' on':''}"><span class="bf" style="width:${(n/mx*100).toFixed(1)}%"></span></span><span class="bn">${n}</span></button>`).join('')}</div>`:'';
   const qq=$('q').value.trim().toLowerCase();
-  const rows=st.rows.filter(r=>(!filt||r.principal===filt||r.secondaires.includes(filt))&&(!qq||(r.texte+' '+r.resume+' '+r.lieu).toLowerCase().includes(qq)));
-  if(!st.rows.length){$('tbl').innerHTML='<div class="empty">Le registre est vide. Ajoutez une première doléance en haut de la page.</div>';return}
-  if(!rows.length){$('tbl').innerHTML='<div class="empty">Aucune doléance ne correspond.</div>';return}
-  $('tbl').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Ce que demande la personne</th><th>Thèmes</th><th>Type</th><th></th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td class="id">${esc(r.id)}</td><td style="white-space:nowrap">${esc(r.date)}</td><td><b>${esc(r.resume)}</b><br><span class="note">${esc(r.texte.slice(0,160))}${r.texte.length>160?'…':''}</span></td><td><div class="tags">${[r.principal,...r.secondaires].map((c,i)=>`<span class="tag${i?'':' p'}" title="#${esc(c)}">${esc(lab(c))}</span>`).join('')}</div></td><td>${esc(r.type)}${r.verifie?'':'<br><span class="note">à relire</span>'}</td><td><button class="lnk" data-ed="${esc(r.id)}" type="button">Modifier</button><button class="lnk" data-del="${esc(r.id)}" type="button">Supprimer</button></td></tr>`).join('')}</tbody></table></div>`}
+  const rows=st.rows.filter(r=>(!filt||r.principal===filt||r.secondaires.includes(filt))&&(!qq||(r.texte+' '+r.resume+' '+r.lieu+' '+(r.traduction||'')).toLowerCase().includes(qq)));
+  if(!st.rows.length){$('tbl').innerHTML='<div class="empty">'+esc(t('Le registre est vide. Ajoutez une première doléance en haut de la page.'))+'</div>';return}
+  if(!rows.length){$('tbl').innerHTML='<div class="empty">'+esc(t('Aucune doléance ne correspond.'))+'</div>';return}
+  $('tbl').innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${['N°','Date','Ce que demande la personne','Thèmes','Type'].map(h=>`<th>${esc(t(h))}</th>`).join('')}<th></th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td class="id">${esc(r.id)}</td><td style="white-space:nowrap">${esc(r.date)}</td><td><b dir="auto">${esc(r.resume)}</b><br><span class="note" dir="auto">${esc(r.texte.slice(0,160))}${r.texte.length>160?'…':''}</span>${r.traduction?`<span class="note tr" dir="auto">${esc(r.traduction.slice(0,160))}${r.traduction.length>160?'…':''}</span>`:''}</td><td><div class="tags">${[r.principal,...r.secondaires].map((c,i)=>`<span class="tag${i?'':' p'}" title="#${esc(c)}">${esc(lab(c))}</span>`).join('')}</div></td><td>${esc(t(r.type))}${r.verifie?'':'<br><span class="note">'+esc(t('à relire'))+'</span>'}</td><td><button class="lnk" data-ed="${esc(r.id)}" type="button">${esc(t('Modifier'))}</button><button class="lnk" data-del="${esc(r.id)}" type="button">${esc(t('Supprimer'))}</button></td></tr>`).join('')}</tbody></table></div>`}
 $('chart').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;render()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;render()};
 $('q').oninput=render;
 $('fs').onchange=e=>{filt=e.target.value;render()};
 $('tbl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.del){if(b.dataset.sure){st.rows=st.rows.filter(r=>r.id!==b.dataset.del);persist();writeFolder();render()}else{b.dataset.sure=1;b.textContent='Confirmer la suppression';b.classList.add('red')}}
-  if(b.dataset.ed){const r=st.rows.find(x=>x.id===b.dataset.ed);if(!r)return;editId=r.id;cur={...r,secondaires:[...r.secondaires]};showResult();$('save').textContent='Enregistrer les changements';$('res').scrollIntoView({behavior:'smooth'})}};
+  if(b.dataset.del){if(b.dataset.sure){st.rows=st.rows.filter(r=>r.id!==b.dataset.del);persist();writeFolder();render()}else{b.dataset.sure=1;b.textContent=t('Confirmer la suppression');b.classList.add('red')}}
+  if(b.dataset.ed){const r=st.rows.find(x=>x.id===b.dataset.ed);if(!r)return;editId=r.id;cur={...r,secondaires:[...r.secondaires]};showResult();$('save').textContent=t('Enregistrer les changements');$('res').scrollIntoView({behavior:'smooth'})}};
 
 /* Étape 1 */
 function ready(){$('go').disabled=!(img||$('txt').value.trim())}
 $('txt').oninput=ready;
 async function takeFile(f,o){$('m2').textContent='';if(!f)return;
-  if(f.type==='application/pdf'){$('m2').textContent='Pour l\'instant, choisissez une image (photo ou scan en JPG ou PNG). Les PDF arriveront bientôt.';return}
+  if(f.type==='application/pdf'){$('m2').textContent=t('Pour l\'instant, choisissez une image (photo ou scan en JPG ou PNG). Les PDF arriveront bientôt.');return}
   try{const bmp=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
     img=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));imgName=f.name||'photo.jpg';origine=o;$('prevImg').src=URL.createObjectURL(img);$('prevName').textContent=imgName;$('prev').classList.remove('hidden');ready()}
-  catch(e){$('m2').textContent='Cette image ne peut pas être ouverte. Essayez une photo en JPG ou PNG.'}}
+  catch(e){$('m2').textContent=t('Cette image ne peut pas être ouverte. Essayez une photo en JPG ou PNG.')}}
 $('cam').onchange=e=>takeFile(e.target.files[0],'Photo');
 $('scan').onchange=e=>takeFile(e.target.files[0],'Scan');
 $('prevDel').onclick=()=>{img=null;imgName='';$('prev').classList.add('hidden');$('cam').value=$('scan').value='';ready()};
-$('ex').onclick=()=>{$('txt').value=EX[exI++%EX.length];ready();$('txt').focus()};
+$('ex').onclick=()=>{const X=exList();$('txt').value=X[exI++%X.length];ready();$('txt').focus()};
 
 /* Étape 2 : lecture et classement */
 /* Services de lecture : Claude, ou tout service compatible OpenAI (OpenAI, Mistral, Gemini, Albert, service de la mairie…) */
@@ -303,16 +332,16 @@ async function callAI(cfg,p,image){if(!cfg.key)throw{code:'nokey'};let res,txt;
     res=await fetch(base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+cfg.key},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content}]})});
     const j=await res.json().catch(()=>({}));if(!res.ok)throw{code:'api',status:res.status,message:j.error?.message||j.detail||''};const c=j.choices?.[0]?.message?.content;txt=Array.isArray(c)?c.map(x=>x.text||'').join(''):String(c||'')}
   const m=txt.match(/\{[\s\S]*\}/);if(!m)throw{code:'api',message:'réponse illisible'};return JSON.parse(m[0])}
-const aiErr=e=>e&&e.code==='api'?(e.status===401||e.status===403?'La clé n\'est pas acceptée par le service. Vérifiez-la dans les Réglages.':e.status===404||e.status===400?'Le service ne reconnaît pas ce modèle, ou il ne sait pas lire les images. Vérifiez le nom du modèle dans les Réglages.':e.status===429?'Le service est saturé ou le crédit est épuisé. Réessayez plus tard.':'Le service de lecture a répondu une erreur'+(e.status?' ('+e.status+')':'')+'.'):e&&e.code==='nourl'?'L\'adresse du service manque dans les Réglages.':'Le service de lecture ne répond pas. Vérifiez la connexion internet, ou les Réglages.';
+const aiErr=e=>e&&e.code==='api'?(e.status===401||e.status===403?t('La clé n\'est pas acceptée par le service. Vérifiez-la dans les Réglages.'):e.status===404||e.status===400?t('Le service ne reconnaît pas ce modèle, ou il ne sait pas lire les images. Vérifiez le nom du modèle dans les Réglages.'):e.status===429?t('Le service est saturé ou le crédit est épuisé. Réessayez plus tard.'):t('Le service de lecture a répondu une erreur{s}.',{s:e.status?' ('+e.status+')':''})):e&&e.code==='nourl'?t('L\'adresse du service manque dans les Réglages.'):t('Le service de lecture ne répond pas. Vérifiez la connexion internet, ou les Réglages.');
 let sampleP=null;const getSample=()=>sampleP||(sampleP=window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
-function prompt(text,hasImg){return `Tu aides des archivistes à classer des doléances citoyennes (France). ${hasImg?"L'image jointe est la photo ou le scan d'une doléance, souvent manuscrite. Recopie fidèlement son texte (corrige seulement les mots illisibles par [illisible]).":"Voici le texte d'une doléance :\n«"+text+"»"}
+function prompt(text,hasImg){const LN=LANGS[lang].fr,tl=tradL(),TN=tl&&LANGS[tl]?LANGS[tl].fr:'';return `Tu aides des archivistes à classer des doléances citoyennes. La doléance peut être écrite dans n'importe quelle langue et n'importe quelle écriture (latine, arabe, devanagari, géorgienne…). ${hasImg?"L'image jointe est la photo ou le scan d'une doléance, souvent manuscrite. Recopie fidèlement son texte, dans sa langue et son écriture d'origine, sans le traduire (remplace seulement les mots illisibles par [illisible]).":"Voici le texte d'une doléance :\n«"+text+"»"}
 Classe-la avec UNIQUEMENT ces libellés (code = sens) :
 ${[...T].map(([c,l])=>c+' = '+l).join('\n')}
 Règles : un seul thème principal (le sujet sur lequel la personne veut une action) ; 0 à 3 thèmes secondaires ; le libellé le plus précis gagne (ACCES_AUX_SOINS plutôt que SANTE, MOBILITE pour les déplacements du quotidien) ; on classe ce qui est demandé, pas ce qui est cité en passant ; le lieu et le public ne sont pas des thèmes ; les libellés de disciplines savantes (SOCIOLOGIE, BIOCHIMIE…) seulement si la doléance parle de recherche ; si rien ne convient, A_CLASSER. N'invente aucun libellé.
-Réponds seulement en JSON : {"texte": "texte complet de la doléance, où les noms de personnes, adresses précises, téléphones et courriels sont remplacés par [nom], [adresse], [téléphone], [courriel]", "resume": "ce que demande la personne, une phrase courte commençant par un verbe", "theme_principal": "CODE", "themes_secondaires": ["CODE"], "type": "un parmi ${TYPES.join(' | ')}", "ton": "un parmi ${TONS.join(' | ')}", "lieu": "commune ou lieu cité, sinon vide"}`}
+Réponds seulement en JSON : {"texte": "texte complet de la doléance dans sa langue d'origine, où les noms de personnes, adresses précises, téléphones et courriels sont remplacés par [nom], [adresse], [téléphone], [courriel]", "resume": "ce que demande la personne, une phrase courte commençant par un verbe, écrite en ${LN}", "theme_principal": "CODE", "themes_secondaires": ["CODE"], "type": "un parmi ${TYPES.join(' | ')} (recopié tel quel, en français)", "ton": "un parmi ${TONS.join(' | ')} (recopié tel quel, en français)", "lieu": "commune ou lieu cité, sinon vide", "langue": "nom de la langue de la doléance, écrit en ${LN}"${TN?`, "traduction": "traduction fidèle et complète du texte en ${TN}, avec les mêmes masquages ; vide si la doléance est déjà en ${TN}"`:''}}`}
 function clean(o,txt){o=o||{};const ok=c=>T.has(String(c||'').replace(/^#/,'').toUpperCase())?String(c).replace(/^#/,'').toUpperCase():null;
   const p=ok(o.theme_principal)||'A_CLASSER';const s=[...new Set((Array.isArray(o.themes_secondaires)?o.themes_secondaires:[]).map(ok).filter(c=>c&&c!==p))].slice(0,3);
-  return{texte:String(o.texte||txt||''),resume:String(o.resume||''),principal:p,secondaires:s,type:TYPES.includes(o.type)?o.type:'Demande de changement',ton:TONS.includes(o.ton)?o.ton:'Neutre',lieu:String(o.lieu||'')}}
+  return{texte:String(o.texte||txt||''),resume:String(o.resume||''),principal:p,secondaires:s,type:TYPES.includes(o.type)?o.type:'Demande de changement',ton:TONS.includes(o.ton)?o.ton:'Neutre',lieu:String(o.lieu||''),langue:String(o.langue||''),traduction:String(o.traduction||'')}}
 $('go').onclick=async()=>{const txt=$('txt').value.trim();$('m2').textContent='';$('m2').className='msg';$('go').disabled=true;$('wait').classList.remove('hidden');
   let r=null,auto='';
   try{const s=ai.svc!=='none'&&ai.key?null:await getSample();
@@ -322,89 +351,104 @@ $('go').onclick=async()=>{const txt=$('txt').value.trim();$('m2').textContent=''
       try{v=s.json?await s.json(p,{images,modelTier:'default'}):null}catch(e){if(e&&e.code)throw e}
       if(!v){const a=await s(p,{images,modelTier:'default'});const m=a.text.match(/\{[\s\S]*\}/);v=m?JSON.parse(m[0]):null}
       r=clean(v,txt)}
-    else if(txt){r=clean(localClassify(txt),txt);auto='Classement approximatif : la lecture automatique n\'est pas disponible ici, seuls des mots-clés ont été utilisés. Vérifiez bien les thèmes.'}
+    else if(txt){r=clean(localClassify(txt),txt);auto=t('Classement approximatif : la lecture automatique n\'est pas disponible ici, seuls des mots-clés ont été utilisés. Vérifiez bien les thèmes.')}
     else throw{code:'noimg'}}
   catch(e){const why=ai.svc!=='none'&&ai.key?aiErr(e)+' ':'';
-    if(txt){r=clean(localClassify(txt),txt);auto=why+'Un classement simple par mots-clés a été fait. Vérifiez bien les thèmes.'}
+    if(txt){r=clean(localClassify(txt),txt);auto=why+t('Un classement simple par mots-clés a été fait. Vérifiez bien les thèmes.')}
     else if(why){$('m2').textContent=why}
-    else{$('m2').textContent=e&&e.code==='noimg'?'La lecture des photos n\'est pas réglée. Ouvrez « Réglages du registre » pour choisir votre service, ou recopiez le texte dans la case.':'La lecture n\'a pas abouti. Réessayez dans un moment, ou recopiez le texte dans la case.'}}
+    else{$('m2').textContent=t(e&&e.code==='noimg'?'La lecture des photos n\'est pas réglée. Ouvrez « Réglages du registre » pour choisir votre service, ou recopiez le texte dans la case.':'La lecture n\'a pas abouti. Réessayez dans un moment, ou recopiez le texte dans la case.')}}
   $('wait').classList.add('hidden');ready();
-  if(r){editId=null;cur={...r,origine:img?origine:'Texte saisi',fichier:img?imgName:''};showResult();$('save').textContent='Ranger dans le registre';$('m3').textContent=auto;$('res').scrollIntoView({behavior:'smooth'})}};
+  if(r){editId=null;cur={...r,origine:img?origine:'Texte saisi',fichier:img?imgName:''};showResult();$('save').textContent=t('Ranger dans le registre');$('m3').textContent=auto;$('res').scrollIntoView({behavior:'smooth'})}};
 
 /* Étape 3 */
-function opts(sel,arr,v){sel.innerHTML=arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
+function opts(sel,arr,v){sel.innerHTML=arr.map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(t(x))}</option>`).join('')}
 function tagsUI(){$('rP').innerHTML=`<span class="tag p" title="#${esc(cur.principal)}">${esc(lab(cur.principal))}</span>`;
-  $('rS').innerHTML=cur.secondaires.map(c=>`<span class="tag" title="#${esc(c)}">${esc(lab(c))}<button type="button" data-up="${esc(c)}" aria-label="Mettre en thème principal" title="Mettre en principal">↑</button><button type="button" data-rm="${esc(c)}" aria-label="Retirer ${esc(lab(c))}">×</button></span>`).join('')||'<span class="note">Aucun</span>'}
+  $('rS').innerHTML=cur.secondaires.map(c=>`<span class="tag" title="#${esc(c)}">${esc(lab(c))}<button type="button" data-up="${esc(c)}" aria-label="${esc(t('Mettre en thème principal'))}" title="${esc(t('Mettre en principal'))}">↑</button><button type="button" data-rm="${esc(c)}" aria-label="${esc(t('Retirer {x}',{x:lab(c)}))}">×</button></span>`).join('')||'<span class="note">'+esc(t('Aucun'))+'</span>'}
 $('rS').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rm)cur.secondaires=cur.secondaires.filter(c=>c!==b.dataset.rm);
   if(b.dataset.up){const old=cur.principal;cur.principal=b.dataset.up;cur.secondaires=cur.secondaires.map(c=>c===b.dataset.up?old:c).filter(c=>c!=='A_CLASSER')}tagsUI()};
-const sorted=a=>a.slice().sort((x,y)=>lab(x).localeCompare(lab(y),'fr'));
-$('addT').innerHTML='<option value="">Choisir un thème…</option><optgroup label="Thèmes du quotidien">'+sorted(QUO_CODES).map(c=>`<option value="${c}">${esc(lab(c))}</option>`).join('')+'</optgroup><optgroup label="Thèmes fréquents">'+sorted(NOYAU).map(c=>`<option value="${c}">${esc(lab(c))}</option>`).join('')+'</optgroup><optgroup label="Toute la grille V1">'+sorted(parse(V1).map(x=>x[0])).map(c=>`<option value="${c}">${esc(lab(c))}</option>`).join('')+'</optgroup>';
+const sorted=a=>a.slice().sort((x,y)=>lab(x).localeCompare(lab(y),lang));
+const og=(n,a)=>`<optgroup label="${esc(t(n))}">`+sorted(a).map(c=>`<option value="${c}">${esc(lab(c))}</option>`).join('')+'</optgroup>';
+function fillAddT(){$('addT').innerHTML=`<option value="">${esc(t('Choisir un thème…'))}</option>`+og('Thèmes du quotidien',QUO_CODES)+og('Thèmes fréquents',NOYAU)+og('Toute la grille V1',parse(V1).map(x=>x[0]))}
 $('addT').onchange=e=>{const c=e.target.value;e.target.value='';if(!c||!cur)return;
-  if(cur.principal==='A_CLASSER'){cur.principal=c}else if(c!==cur.principal&&!cur.secondaires.includes(c)){if(cur.secondaires.length>=3){$('m3').textContent='Trois autres thèmes au plus. Retirez-en un d\'abord.';return}cur.secondaires.push(c)}$('m3').textContent='';tagsUI()};
-function showResult(){$('res').classList.remove('hidden');$('rResume').value=cur.resume;$('rTexte').value=cur.texte;$('rLieu').value=cur.lieu||'';opts($('rType'),TYPES,cur.type);opts($('rTon'),TONS,cur.ton);tagsUI();$('m3').textContent='';$('m3').className='msg'}
+  if(cur.principal==='A_CLASSER'){cur.principal=c}else if(c!==cur.principal&&!cur.secondaires.includes(c)){if(cur.secondaires.length>=3){$('m3').textContent=t('Trois autres thèmes au plus. Retirez-en un d\'abord.');return}cur.secondaires.push(c)}$('m3').textContent='';tagsUI()};
+function tradBox(){const tl=tradL();$('rTradBox').classList.toggle('hidden',!tl&&!$('rTrad').value);$('rTradL').textContent=tl&&LANGS[tl]?'('+LANGS[tl].n+')':''}
+function showResult(){$('res').classList.remove('hidden');$('rResume').value=cur.resume;$('rTexte').value=cur.texte;$('rLieu').value=cur.lieu||'';$('rLangue').value=cur.langue||'';$('rTrad').value=cur.traduction||'';tradBox();opts($('rType'),TYPES,cur.type);opts($('rTon'),TONS,cur.ton);tagsUI();$('m3').textContent='';$('m3').className='msg'}
 const today=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
 function nextId(){let m=0;for(const r of st.rows){const n=parseInt(String(r.id).replace(/\D/g,''),10);if(n>m)m=n}return 'D-'+String(m+1).padStart(4,'0')}
-$('save').onclick=async()=>{const r={...cur,resume:$('rResume').value.trim(),texte:$('rTexte').value.trim(),lieu:$('rLieu').value.trim(),type:$('rType').value,ton:$('rTon').value,verifie:true};
+$('save').onclick=async()=>{const r={...cur,resume:$('rResume').value.trim(),texte:$('rTexte').value.trim(),lieu:$('rLieu').value.trim(),langue:$('rLangue').value.trim(),traduction:$('rTrad').value.trim(),type:$('rType').value,ton:$('rTon').value,verifie:true};
   if(editId){const i=st.rows.findIndex(x=>x.id===editId);if(i>=0)st.rows[i]={...st.rows[i],...r}}else{r.id=nextId();r.date=today();st.rows.push(r)}
   persist();const w=await writeFolder();const id=editId||r.id;editId=null;cur=null;$('res').classList.add('hidden');
-  $('txt').value='';$('prevDel').click();filt='';render();$('m4').className='msg ok';$('m4').textContent=`${id} est rangée dans le registre${w?' et dans le dossier de l\'ordinateur':''}.`;$('tbl').scrollIntoView({behavior:'smooth'})};
+  $('txt').value='';$('prevDel').click();filt='';render();$('m4').className='msg ok';$('m4').textContent=t(w?'{id} est rangée dans le registre et dans le dossier de l\'ordinateur.':'{id} est rangée dans le registre.',{id});$('tbl').scrollIntoView({behavior:'smooth'})};
 $('cancel').onclick=()=>{cur=null;editId=null;$('res').classList.add('hidden')};
 
 /* Enregistrer, copier, ouvrir */
 let dlP=null;const getDl=()=>dlP||(dlP=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null));
 function plainDl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='registre-doleances.csv';document.body.appendChild(a);a.click();a.remove()}
-$('dl').onclick=async()=>{$('m4').className='msg';$('m4').textContent='';if(!st.rows.length){$('m4').textContent='Le registre est vide.';return}
-  if(await writeFolder()){$('m4').className='msg ok';$('m4').textContent='Le tableau est à jour dans le dossier « Registre des doléances ».';return}
-  const d=await getDl();if(d){try{await d.save({filename:'registre-doleances.csv',data:csv()});$('m4').className='msg ok';$('m4').textContent='Le tableau a été enregistré (registre-doleances.csv). Il s\'ouvre avec Excel ou LibreOffice.'}catch(e){$('m4').textContent=e&&e.code==='declined'?'Enregistrement annulé.':'L\'enregistrement n\'a pas pu se faire ici. Utilisez « Copier pour Excel ».'}}
-  else{try{plainDl();$('m4').className='msg ok';$('m4').textContent='Le tableau a été enregistré (registre-doleances.csv).'}catch(e){$('m4').textContent='L\'enregistrement n\'a pas pu se faire ici. Utilisez « Copier pour Excel ».'}}};
-$('cp').onclick=async()=>{const t=[COLS.join('\t'),...st.rows.map(r=>[r.id,r.date,r.origine,r.fichier,r.resume,'#'+r.principal,r.secondaires.map(c=>'#'+c).join(' '),codes(r).join(' '),r.type,r.ton,r.lieu,r.texte.replace(/\s+/g,' '),r.verifie?'oui':'non'].join('\t'))].join('\n');
-  try{await navigator.clipboard.writeText(t);$('m4').className='msg ok';$('m4').textContent='Tableau copié. Ouvrez Excel ou LibreOffice et collez (Ctrl+V).'}catch(e){$('m4').className='msg';$('m4').textContent='La copie a été refusée par le navigateur.'}};
-$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=parseCsv(await f.text());const h=rows.shift()||[];const ix=n=>h.indexOf(n);
-  if(ix('N°')<0||ix('Thème principal')<0){$('m4').className='msg';$('m4').textContent='Ce fichier ne ressemble pas à un registre de doléances.';return}
+$('dl').onclick=async()=>{$('m4').className='msg';$('m4').textContent='';if(!st.rows.length){$('m4').textContent=t('Le registre est vide.');return}
+  if(await writeFolder()){$('m4').className='msg ok';$('m4').textContent=t('Le tableau est à jour dans le dossier « Registre des doléances ».');return}
+  const d=await getDl();if(d){try{await d.save({filename:'registre-doleances.csv',data:csv()});$('m4').className='msg ok';$('m4').textContent=t('Le tableau a été enregistré ({f}). Il s\'ouvre avec Excel ou LibreOffice.',{f:'registre-doleances.csv'})}catch(e){$('m4').textContent=t(e&&e.code==='declined'?'Enregistrement annulé.':'L\'enregistrement n\'a pas pu se faire ici. Utilisez « Copier pour Excel ».')}}
+  else{try{plainDl();$('m4').className='msg ok';$('m4').textContent=t('Le tableau a été enregistré ({f}).',{f:'registre-doleances.csv'})}catch(e){$('m4').textContent=t('L\'enregistrement n\'a pas pu se faire ici. Utilisez « Copier pour Excel ».')}}};
+$('cp').onclick=async()=>{const tx=[COLS.map(t).join('\t'),...st.rows.map(r=>line(r).map(v=>String(v).replace(/\s+/g,' ')).join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(tx);$('m4').className='msg ok';$('m4').textContent=t('Tableau copié. Ouvrez Excel ou LibreOffice et collez (Ctrl+V).')}catch(e){$('m4').className='msg';$('m4').textContent=t('La copie a été refusée par le navigateur.')}};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const rows=parseCsv(await f.text());const h=(rows.shift()||[]).map(back);const ix=n=>h.indexOf(n);
+  if(ix('N°')<0||ix('Thème principal')<0){$('m4').className='msg';$('m4').textContent=t('Ce fichier ne ressemble pas à un registre de doléances.');return}
   const un=s=>String(s||'').trim().replace(/^#/,'');
-  st.rows=rows.filter(r=>r[ix('N°')]).map(r=>({id:r[ix('N°')],date:r[ix('Date')]||'',origine:r[ix('Origine')]||'',fichier:r[ix('Fichier')]||'',resume:r[ix('Résumé')]||'',principal:un(r[ix('Thème principal')])||'A_CLASSER',secondaires:String(r[ix('Autres thèmes')]||'').split(/\s+/).map(un).filter(Boolean),type:r[ix('Type de demande')]||'',ton:r[ix('Ton')]||'',lieu:r[ix('Lieu')]||'',texte:r[ix('Texte')]||'',verifie:r[ix('Vérifié')]!=='non'}));
-  persist();render();$('m4').className='msg ok';$('m4').textContent=`${st.rows.length} doléance(s) ouvertes depuis ${f.name}.`;e.target.value=''};
+  const g=(r,n)=>ix(n)<0?'':r[ix(n)]||'';
+  st.rows=rows.filter(r=>r[ix('N°')]).map(r=>({id:r[ix('N°')],date:r[ix('Date')]||'',origine:back(g(r,'Origine')),fichier:r[ix('Fichier')]||'',resume:r[ix('Résumé')]||'',principal:un(r[ix('Thème principal')])||'A_CLASSER',secondaires:String(r[ix('Autres thèmes')]||'').split(/\s+/).map(un).filter(Boolean),type:back(g(r,'Type de demande')),ton:back(g(r,'Ton')),lieu:g(r,'Lieu'),texte:g(r,'Texte'),langue:g(r,'Langue'),traduction:g(r,'Traduction'),verifie:back(g(r,'Vérifié'))!=='non'}));
+  persist();render();$('m4').className='msg ok';$('m4').textContent=t('{n} doléance(s) ouvertes depuis {f}.',{n:st.rows.length,f:f.name});e.target.value=''};
 
 /* Accueil : création du registre */
 if(!canFolder)$('optFolder').classList.add('hidden');
-$('aiSvc').innerHTML=Object.entries(SVC).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
+function fillSvc(){const v=$('aiSvc').value;$('aiSvc').innerHTML=Object.entries(SVC).map(([k,o])=>`<option value="${k}">${esc(t(o.n))}</option>`).join('');if(v)$('aiSvc').value=v}fillSvc();
+function fillTrad(v){$('trad').innerHTML=`<option value="">${esc(t('Aucune traduction'))}</option>`+I.ORDER.map(k=>`<option value="${k}">${esc(LANGS[k].n)}</option>`).join('');$('trad').value=v}
 function aiForm(){const v=$('aiSvc').value;$('aiBox').classList.toggle('hidden',v==='none');$('aiUrlBox').classList.toggle('hidden',v==='claude'||v==='none');
   if(v!==ai.svc||!$('aiUrl').value)$('aiUrl').value=v===ai.svc&&ai.url?ai.url:(SVC[v]?.url||'');
-  if(v!==ai.svc)$('aiModel').value=SVC[v]?.model||'';$('aiModel').placeholder=v==='claude'?'claude-sonnet-5-5':'nom donné par votre service (modèle qui lit les images)'}
+  if(v!==ai.svc)$('aiModel').value=SVC[v]?.model||'';$('aiModel').placeholder=v==='claude'?'claude-sonnet-5-5':t('nom donné par votre service (modèle qui lit les images)')}
 $('aiSvc').onchange=aiForm;
 const aiRead=()=>({svc:$('aiSvc').value,key:$('aiKey').value.trim(),model:$('aiModel').value.trim(),url:$('aiUrl').value.trim()});
-$('aiTest').onclick=async()=>{const c=aiRead();$('mW').className='msg';$('mW').textContent='Test en cours…';
-  try{const v=await callAI(c,prompt(EX[1],false),null);const r=clean(v,EX[1]);$('mW').className='msg ok';$('mW').textContent='Ça marche. Exemple classé en : '+lab(r.principal)+'.'}catch(e){$('mW').textContent=aiErr(e)}};
+$('aiTest').onclick=async()=>{const c=aiRead();$('mW').className='msg';$('mW').textContent=t('Test en cours…');
+  const x=exList()[1];try{const v=await callAI(c,prompt(x,false),null);const r=clean(v,x);$('mW').className='msg ok';$('mW').textContent=t('Ça marche. Exemple classé en : {x}.',{x:lab(r.principal)})}catch(e){$('mW').textContent=aiErr(e)}};
 $('cfgFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
   try{const c=JSON.parse(await f.text());if(!c||c.type!=='registre-doleances-reglages'||!SVC[c.svc])throw 0;
     $('aiSvc').value=c.svc;aiForm();$('aiKey').value=c.key||'';$('aiModel').value=c.model||'';$('aiUrl').value=c.url||SVC[c.svc].url||'';
-    $('mW').className='msg ok';$('mW').textContent='Réglages chargés ('+SVC[c.svc].n+'). Appuyez sur « Créer mon registre ».'}
-  catch(x){$('mW').className='msg';$('mW').textContent='Ce fichier n\'est pas un fichier de réglages du registre.'}};
+    $('mW').className='msg ok';$('mW').textContent=t('Réglages chargés ({s}). Appuyez sur « Créer mon registre ».',{s:t(SVC[c.svc].n)})}
+  catch(x){$('mW').className='msg';$('mW').textContent=t('Ce fichier n\'est pas un fichier de réglages du registre.')}};
 $('cfgOut').onclick=async()=>{const c={type:'registre-doleances-reglages',...aiRead()};const data=JSON.stringify(c,null,2);
   const d=await getDl();try{if(d)await d.save({filename:'reglages-registre.json',data});else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='reglages-registre.json';document.body.appendChild(a);a.click();a.remove()}
-    $('mW').className='msg ok';$('mW').textContent='Fichier « reglages-registre.json » prêt. Il contient la clé : transmettez-le seulement aux personnes de votre structure.'}catch(x){$('mW').className='msg';$('mW').textContent='Le fichier n\'a pas pu être enregistré ici.'}};
-function welcome(){$('aiSvc').value=ai.svc;$('aiKey').value=ai.key;$('aiModel').value=ai.model||SVC[ai.svc]?.model||'';$('aiUrl').value=ai.url||SVC[ai.svc]?.url||'';aiForm();$('wName').value=st.name;$('welcome').classList.remove('hidden');$('wName').focus()}
+    $('mW').className='msg ok';$('mW').textContent=t('Fichier « reglages-registre.json » prêt. Il contient la clé : transmettez-le seulement aux personnes de votre structure.')}catch(x){$('mW').className='msg';$('mW').textContent=t('Le fichier n\'a pas pu être enregistré ici.')}};
+function welcome(){$('aiSvc').value=ai.svc;$('aiKey').value=ai.key;$('aiModel').value=ai.model||SVC[ai.svc]?.model||'';$('aiUrl').value=ai.url||SVC[ai.svc]?.url||'';aiForm();fillTrad(tradL());$('wName').value=isDef(st.name)?t(DEF):st.name;$('welcome').classList.remove('hidden');$('wName').focus()}
 $('settings').onclick=welcome;
 $('wGo').onclick=async()=>{$('mW').textContent='';const where=document.querySelector('input[name=where]:checked').value;
-  st.name=$('wName').value.trim()||'Registre des doléances';
-  if(where==='folder'){try{const root=await window.showDirectoryPicker({mode:'readwrite'});dirH=await root.getDirectoryHandle('Registre des doléances',{create:true});await idbSet('dir',dirH).catch(()=>{});await writeFolder()}
-    catch(e){$('mW').textContent=e&&e.name==='AbortError'?'Aucun dossier choisi.':'Ce navigateur ne permet pas de choisir un dossier ici. Choisissez « Dans cette application ».';return}}
+  const nm=$('wName').value.trim();st.name=!nm||isDef(nm)?DEF:nm;
+  if(where==='folder'){try{const root=await window.showDirectoryPicker({mode:'readwrite'});dirH=await root.getDirectoryHandle(t(DEF),{create:true});await idbSet('dir',dirH).catch(()=>{});await writeFolder()}
+    catch(e){$('mW').textContent=t(e&&e.name==='AbortError'?'Aucun dossier choisi.':'Ce navigateur ne permet pas de choisir un dossier ici. Choisissez « Dans cette application ».');return}}
   else dirH=null;
   ai=aiRead();if(ai.svc==='none')ai.key='';try{localStorage.setItem(AIK,JSON.stringify(ai))}catch(e){}howText();
-  st.where=where;st.created=st.created||today();persist();$('welcome').classList.add('hidden');render()};
+  st.trad=$('trad').value;st.where=where;st.created=st.created||today();persist();$('welcome').classList.add('hidden');render()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.created)$('welcome').classList.add('hidden')});
 
 if(!st.created)welcome();
 if(canFolder&&st.where==='folder')idbGet('dir').then(h=>{if(h){dirH=h;head()}}).catch(()=>{});
-render();ready();
+setLang(lang);ready();
 /* Application installable */
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('install').classList.remove('hidden')});
 $('install').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('install').classList.add('hidden')};
-function howText(){if(ai.svc!=='none'&&ai.key){$('how').textContent='La doléance est lue par '+SVC[ai.svc].n+', puis rangée dans un ou plusieurs thèmes de la grille.';return}
-  getSample().then(s=>{$('how').textContent=s?'La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille.':'La lecture des photos n\'est pas encore réglée (voir « Réglages du registre ») : en attendant, recopiez le texte, il sera classé par mots-clés.'})}
-howText();
+function howText(){if(ai.svc!=='none'&&ai.key){$('how').textContent=t('La doléance est lue par {s}, puis rangée dans un ou plusieurs thèmes de la grille.',{s:t(SVC[ai.svc].n)});return}
+  getSample().then(s=>{$('how').textContent=t(s?'La doléance est lue puis rangée dans un ou plusieurs thèmes de la grille.':'La lecture des photos n\'est pas encore réglée (voir « Réglages du registre ») : en attendant, recopiez le texte, il sera classé par mots-clés.')})}
+/* Changer de langue : textes fixes (data-i), attributs (data-ia), listes et tableau */
+function setLang(l){lang=LANGS[l]?l:'fr';try{localStorage.setItem('registre-langue',lang)}catch(e){}
+  const H=document.documentElement;H.lang=lang;H.dir=LANGS[lang].dir;document.title=t(DEF);
+  document.querySelectorAll('[data-i]').forEach(e=>{if(e.dataset.k===undefined)e.dataset.k=e.textContent.trim();e.textContent=t(e.dataset.k)});
+  document.querySelectorAll('[data-ia]').forEach(e=>{const a=e.dataset.ia;if(e.dataset.ka===undefined)e.dataset.ka=e.getAttribute(a)||'';e.setAttribute(a,t(e.dataset.ka))});
+  document.querySelectorAll('select.lang').forEach(s=>{s.innerHTML=I.ORDER.map(k=>`<option value="${k}" lang="${k}">${esc(LANGS[k].n)}</option>`).join('');s.value=lang});
+  $('mt').hidden=lang==='fr';fillSvc();fillAddT();aiForm();
+  if(!$('welcome').classList.contains('hidden')){fillTrad($('trad').value);if(isDef($('wName').value))$('wName').value=t(DEF)}
+  if(cur){opts($('rType'),TYPES,$('rType').value);opts($('rTon'),TONS,$('rTon').value);tagsUI();tradBox()}
+  $('save').textContent=t(editId?'Enregistrer les changements':'Ranger dans le registre');
+  render();howText()}
+document.addEventListener('change',e=>{if(e.target.matches('select.lang'))setLang(e.target.value)});
 }
 </script>
 </body>

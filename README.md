@@ -20,3 +20,10 @@ Sans réglage, l'application classe le texte recopié à la main par mots-clés.
 ## Installation
 
 L'application est un site statique (HTML) installable comme une application (PWA). Elle est publiée avec GitHub Pages depuis la branche `main`.
+
+## Langues
+
+L'interface existe en français, anglais, arabe (de droite à gauche), indonésien et hindi : menu « Langue » en haut, ou lien `?lang=en`, `?lang=ar`, `?lang=id`, `?lang=hi`.
+Les textes sont dans `i18n.js` ; les traductions autres que le français sont automatiques et doivent être relues par une personne de la langue.
+Les codes des thèmes (`#ACCES_AUX_SOINS`…) sont les mêmes dans toutes les langues, pour comparer des registres de pays différents.
+La lecture automatique recopie la doléance dans sa langue d'origine, indique la langue et ajoute une traduction (réglage « Traduire les doléances en »).
